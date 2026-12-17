@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>โครงสร้างฉาก 3D — 100 ไร่ (500×320 ม.)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r160 ES Module Importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      color: #ffffff;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(255, 255, 255, 1);
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .pill-btn.accent-active {
+      background: rgba(251, 191, 36, 0.92);
+      border-color: rgba(254, 240, 138, 0.95);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .pill-btn.emerald-active {
+      background: rgba(52, 211, 153, 0.90);
+      border-color: rgba(167, 243, 208, 0.95);
+      color: #06281e;
+      font-weight: 600;
+    }
+
+    .pill-btn.sky-active {
+      background: rgba(56, 189, 248, 0.92);
+      border-color: rgba(186, 230, 253, 0.95);
+      color: #082f49;
+      font-weight: 600;
+    }
+
+    input[type="range"].time-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #0f172a 0%, #f59e0b 26%, #38bdf8 54%, #fb7185 75%, #0f172a 100%);
+      outline: none;
+    }
+
+    input[type="range"].time-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #joystick-zone, #fly-alt-zone {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Restore UI Button -->
+  <button id="btn-show-ui" class="hidden fixed top-3.5 right-3.5 z-40 glass rounded-full px-4 py-2 text-xs font-medium flex items-center gap-1.5 active:scale-95 transition">
+    <span>👁️</span>
+    <span>แสดงเมนู</span>
+  </button>
+
+  <!-- Main HUD Wrapper -->
+  <div id="hud-wrapper" class="transition-opacity duration-200">
+
+    <!-- TOP-LEFT: Compass, Zone & Scale Pill -->
+    <div class="fixed top-3 left-3 z-30 glass rounded-2xl px-3.5 py-2 flex flex-col gap-0.5 pointer-events-none max-w-[260px]">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="compass-label" class="text-xs sm:text-[13px] font-semibold tracking-tight">เหนือ: ภูเขา 3 ชั้น</span>
+      </div>
+      <div class="text-[10.5px] sm:text-[11px] text-white/85 font-light leading-snug">
+        100 ไร่ (500×320 ม.) <span id="eye-badge">• สายตา 1.70 ม.</span>
+      </div>
+      <div id="zone-badge" class="text-[10px] text-emerald-200/90 font-normal">
+        โซน: ที่ราบ 100 ไร่
+      </div>
+    </div>
+
+    <!-- TOP-RIGHT: Dual Grid Toggles & Hide UI -->
+    <div class="fixed top-3 right-3 z-30 flex flex-wrap justify-end items-center gap-1.5 max-w-[52vw] sm:max-w-none">
+      <button id="btn-toggle-grid-rai" class="pill-btn emerald-active glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs flex items-center gap-1">
+        <span>🗺️</span>
+        <span id="grid-rai-text">กริด 100 ไร่</span>
+      </button>
+      <button id="btn-toggle-grid-home" class="pill-btn accent-active glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs flex items-center gap-1">
+        <span>🏠</span>
+        <span id="grid-home-text">กริดบ้าน 40×25</span>
+      </button>
+      <button id="btn-hide-ui" class="glass pill-btn rounded-full px-2.5 py-1.5 text-[11px] sm:text-xs flex items-center gap-1" title="ซ่อนเมนูเพื่อชมวิว">
+        <span>🙈</span>
+        <span class="hidden sm:inline">ซ่อนเมนู</span>
+      </button>
+    </div>
+
+    <!-- BOTTOM-LEFT: Virtual Joystick (Walk & Fast Fly modes) -->
+    <div id="joystick-zone" class="fixed bottom-32 sm:bottom-6 left-4 sm:left-5 z-30 w-24 h-24 sm:w-28 sm:h-28 rounded-full glass flex items-center justify-center opacity-85">
+      <div id="joystick-knob" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 border border-white shadow-md pointer-events-none"></div>
+      <span id="joystick-label" class="absolute -bottom-5 text-[10px] text-white/80 font-medium drop-shadow pointer-events-none">เดิน</span>
+    </div>
+
+    <!-- BOTTOM-RIGHT: Vertical Flight Controls (Fly mode only) -->
+    <div id="fly-alt-zone" class="hidden fixed bottom-32 sm:bottom-6 right-4 sm:right-5 z-30 flex flex-col gap-2">
+      <button id="btn-fly-up" class="glass pill-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight">
+        <span class="text-sm">▲</span>
+        <span>ขึ้น</span>
+      </button>
+      <button id="btn-fly-down" class="glass pill-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight">
+        <span class="text-sm">▼</span>
+        <span>ลง</span>
+      </button>
+    </div>
+
+    <!-- BOTTOM-CENTER: Sleek Compact Control Bar -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-[95%] max-w-xl glass rounded-2xl p-2.5 sm:p-3 space-y-2">
+      <!-- Row 1: Speed/Camera Mode & Quick Look -->
+      <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-mode-walk" class="pill-btn active rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">เดิน</button>
+          <button id="btn-mode-fly" class="pill-btn rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">บินเร็ว</button>
+          <button id="btn-mode-orbit" class="pill-btn rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">มุมสูง</button>
+        </div>
+
+        <div class="w-px h-4 bg-white/25 shrink-0"></div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button data-look="north" class="look-btn pill-btn rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">ภูเขา</button>
+          <button data-look="south" class="look-btn pill-btn rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">ทะเล</button>
+          <button data-look="sky" class="look-btn pill-btn rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs">ท้องฟ้า</button>
+        </div>
+      </div>
+
+      <!-- Row 2: 24-Hour Time-of-Day Cycle -->
+      <div class="flex items-center gap-2">
+        <button id="btn-play-time" class="shrink-0 w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 flex items-center justify-center text-xs font-bold shadow transition active:scale-95" title="เล่น/หยุดเวลา">
+          <span id="play-icon">⏸</span>
+        </button>
+
+        <span id="time-badge" class="shrink-0 text-xs font-semibold tabular-nums w-11 text-center">13:30</span>
+
+        <input id="time-slider" type="range" min="0" max="24" step="0.02" value="13.5" class="time-range flex-1 cursor-pointer min-w-[70px]" />
+
+        <div class="hidden sm:flex items-center gap-1 shrink-0">
+          <button data-time="6.5" class="time-btn pill-btn rounded-lg px-2 py-1 text-[10.5px]">เช้า</button>
+          <button data-time="13.5" class="time-btn pill-btn rounded-lg px-2 py-1 text-[10.5px]">กลางวัน</button>
+          <button data-time="17.75" class="time-btn pill-btn rounded-lg px-2 py-1 text-[10.5px]">เย็น</button>
+          <button data-time="22.5" class="time-btn pill-btn rounded-lg px-2 py-1 text-[10.5px]">กลางคืน</button>
+        </div>
+      </div>
+
+      <!-- Mobile-only compact row for time presets -->
+      <div class="flex sm:hidden items-center justify-between gap-1">
+        <button data-time="6.5" class="time-btn pill-btn flex-1 rounded-lg py-1 text-[10.5px]">เช้า</button>
+        <button data-time="13.5" class="time-btn pill-btn flex-1 rounded-lg py-1 text-[10.5px]">กลางวัน</button>
+        <button data-time="17.75" class="time-btn pill-btn flex-1 rounded-lg py-1 text-[10.5px]">เย็น</button>
+        <button data-time="22.5" class="time-btn pill-btn flex-1 rounded-lg py-1 text-[10.5px]">กลางคืน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== THREE.JS SCENE ==================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. CONSTANTS & STATE (1 unit = 1 meter, Y-up)
+    // =========================================================================
+    const RAI_W = 500;          // x: [-250, +250]
+    const RAI_D = 320;          // z: [-160, +160] => EXACT 160,000 m² (100 ไร่)
+    const HOME_W = 40;          // x: [-20, +20]
+    const HOME_D = 25;          // z: [-12.5, +12.5] => EXACT 1,000 m²
+    const EYE_HEIGHT = 1.70;    // Strictly 170 cm standing eye level
+    const SEA_LEVEL = -0.35;
+    const WALK_SPEED = 2.4;     // ม./วิ
+    const FLY_SPEED = 30.0;     // ม./วิ (บินสำรวจเร็ว)
+    const FLY_VERT_SPEED = 18.0;
+    const FOG_DENSITY = 0.00052;
+
+    const state = {
+      mode: 'walk',             // 'walk' | 'fly' | 'orbit'
+      showGridRai: true,
+      showGridHome: true,
+      timeOfDay: 13.5,          // Default 13:30 bright sunlit midday
+      autoTime: true,
+      timeSpeed: 0.14,
+
+      // Start at z = 95 inside the 100-rai field so home plot + 3 mountain bands frame clearly
+      fpPos: new THREE.Vector3(0, EYE_HEIGHT, 95),
+      fpYaw: 0,                 // 0 = looking along -Z (North toward 3-layer mountains)
+      fpPitch: 0.07,
+      targetYaw: 0,
+      targetPitch: 0.07,
+
+      // Input state
+      keys: {},
+      joyVec: { x: 0, y: 0 },
+      flyVertInput: 0,          // -1 down, 0 neutral, +1 up
+      joyPointerId: null,
+      lookPointerId: null,
+      lookLast: { x: 0, y: 0 }
+    };
+
+    // =========================================================================
+    // 2. SHARED COASTLINE, NOISE & TERRAIN HEIGHT FUNCTIONS (1:1 JS & GLSL)
+    // =========================================================================
+    function hash2(x, y) {
+      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+
+    function valueNoise(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+      const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+      const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // แนวชายฝั่งอ่าว/คลื่น: กว้างจากขอบหญ้า (z = 160) ราว 49–71 ม. (เฉลี่ย ~60 ม.)
+    function getShorelineZ(x) {
+      return 220.0
+        + Math.sin(x * 0.012 + 0.5) * 6.2
+        + Math.sin(x * 0.027 - 1.2) * 3.1
+        + Math.cos(x * 0.0058 + 1.9) * 1.8;
+    }
+
+    // พื้นที่ราบ 100 ไร่ + ทุ่งข้างเคียง + หาดทรายลาดลงทะเล (ตรงกับ Shader 1:1)
+    function getGroundY(x, z) {
+      if (z <= 160.0) {
+        return 0.0;
+      }
+      const shoreZ = getShorelineZ(x);
+      if (z <= shoreZ) {
+        const bw = Math.max(1.0, shoreZ - 160.0);
+        const t = (z - 160.0) / bw;
+        return -0.35 * (0.35 * t + 0.65 * t * t);
+      } else {
+        const t = smoothstep(shoreZ, shoreZ + 95.0, z);
+        return -0.35 - 5.2 * t;
+      }
+    }
+
+    // =========================================================================
+    // 3. RENDERER, SCENE, CAMERA & CONTROLS
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xaad8ff, FOG_DENSITY);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.12, 5200);
+    camera.rotation.order = 'YXZ';
+    camera.position.copy(state.fpPos);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      container.innerHTML = '<div class="flex items-center justify-center h-full text-white text-sm p-6 text-center">เบราว์เซอร์นี้ไม่รองรับ WebGL ครับ</div>';
+      throw err;
+    }
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enabled = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03; // ล็อกห้ามมองทะลุใต้พื้น
+    controls.minDistance = 8;
+    controls.maxDistance = 720;                  // ซูมออกเห็นครบทั้ง 100 ไร่ + เขา 3 ชั้น + ทะเล
+    controls.target.set(0, 12, -30);
+
+    // =========================================================================
+    // 4. EXTERNAL TEXTURES (Grass, Sand, Water Normal, Foam) + CUMULUS CLOUDS
+    // =========================================================================
+    function fbmCPU(x, y, octaves = 4) {
+      let val = 0, amp = 0.5, freq = 1.0;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * valueNoise(x * freq, y * freq);
+        freq *= 2.02;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    function createCumulusTexture(seed = 1) {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(size, size);
+      const data = img.data;
+
+      const lobes = [
+        { x: 0.50 + (hash2(seed, 1.1) - 0.5) * 0.10, y: 0.27, r: 0.21 },
+        { x: 0.34, y: 0.43, r: 0.19 },
+        { x: 0.66, y: 0.45, r: 0.19 },
+        { x: 0.21, y: 0.63, r: 0.17 },
+        { x: 0.79, y: 0.63, r: 0.17 },
+        { x: 0.42, y: 0.58, r: 0.22 },
+        { x: 0.58, y: 0.59, r: 0.21 }
+      ];
+      for (let i = 0; i < 10; i++) {
+        lobes.push({
+          x: 0.26 + hash2(seed + i, 5.2) * 0.48,
+          y: 0.34 + hash2(seed + i, 8.7) * 0.34,
+          r: 0.12 + hash2(seed + i, 12.1) * 0.11
+        });
+      }
+
+      for (let py = 0; py < size; py++) {
+        const ny = py / size;
+        const flatBase = smoothstep(0.80, 0.60, ny);
+        for (let px = 0; px < size; px++) {
+          const nx = px / size;
+          let d = 0;
+          for (let k = 0; k < lobes.length; k++) {
+            const lb = lobes[k];
+            const dist = Math.hypot((nx - lb.x) * 0.9, (ny - lb.y) * 1.05);
+            d = Math.max(d, Math.max(0, 1.0 - dist / lb.r));
+          }
+          const n = fbmCPU(nx * 10.5 + seed * 4.3, ny * 10.5 + seed * 2.1, 4);
+          const density = (d + (n - 0.48) * 0.42) * flatBase;
+          const alpha = Math.max(0, Math.min(1, (density - 0.16) / 0.32));
+
+          const topLit = Math.max(0, Math.min(1, 1.18 - ny * 1.05 + (n - 0.45) * 0.35));
+          const core = Math.max(0, Math.min(1, density * 1.25));
+
+          const idx = (py * size + px) * 4;
+          data[idx]     = Math.floor(topLit * 255);
+          data[idx + 1] = Math.floor(core * 255);
+          data[idx + 2] = Math.floor(n * 255);
+          data[idx + 3] = Math.floor(alpha * alpha * (3 - 2 * alpha) * 255);
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const texLoader = new THREE.TextureLoader();
+
+    // ไม่เปิด SRGBColorSpace เพื่อไม่ให้สีหญ้าเข้มกว่าต้นฉบับใน ShaderMaterial
+    const grassTex = texLoader.load(
+      './textures/grass/thick-green-moss-2k.jpg',
+      () => console.log('โหลดรูปหญ้าสำเร็จ!'),
+      undefined,
+      (err) => console.error('โหลดรูปหญ้าไม่สำเร็จ เช็กตำแหน่งหรือชื่อไฟล์:', err)
+    );
+    grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
+    grassTex.anisotropy = maxAniso;
+
+    const sandTex = texLoader.load(
+      './textures/sand/sand-finish-stucco-2k.jpg',
+      () => console.log('โหลดรูปทรายสำเร็จ!'),
+      undefined,
+      (err) => console.error('โหลดรูปทรายไม่สำเร็จ เช็กตำแหน่งหรือชื่อไฟล์:', err)
+    );
+    sandTex.wrapS = sandTex.wrapT = THREE.RepeatWrapping;
+    sandTex.anisotropy = maxAniso;
+
+    let waterNormalLoaded = false;
+    const waterNormalTex = texLoader.load(
+      './textures/water/water-normal.jpg',
+      () => {
+        waterNormalLoaded = true;
+        console.log('โหลด Normal Map น้ำสำเร็จ!');
+      },
+      undefined,
+      (err) => console.error('โหลด Normal Map น้ำไม่สำเร็จ เช็กชื่อหรือตำแหน่งไฟล์:', err)
+    );
+    waterNormalTex.wrapS = waterNormalTex.wrapT = THREE.RepeatWrapping;
+    waterNormalTex.anisotropy = maxAniso;
+
+    let foamLoaded = false;
+    const foamTex = texLoader.load(
+      './textures/water/foam.jpg',
+      () => {
+        foamLoaded = true;
+        console.log('โหลดรูปฟองคลื่นสำเร็จ!');
+      },
+      undefined,
+      (err) => console.error('โหลดรูปฟองคลื่นไม่สำเร็จ เช็กชื่อหรือนามสกุลไฟล์:', err)
+    );
+    foamTex.wrapS = foamTex.wrapT = THREE.RepeatWrapping;
+    foamTex.anisotropy = maxAniso;
+
+    // =========================================================================
+    // 5. CUSTOM GLSL SKY DOME + SUN + MOON + TWINKLING STARS
+    // =========================================================================
+    const skyUniforms = {
+      uSunDir:      { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
+      uTopColor:    { value: new THREE.Color(0x145ec7) },
+      uHorizonColor:{ value: new THREE.Color(0x9bd4ff) },
+      uSunColor:    { value: new THREE.Color(0xfff9e6) },
+      uTime:        { value: 0.0 }
+    };
+
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vWorldDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldDir = normalize(wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uSunDir;
+        uniform vec3 uTopColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uSunColor;
+        uniform float uTime;
+        varying vec3 vWorldDir;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 sDir = normalize(uSunDir);
+
+          vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.55));
+
+          float sDot = max(dot(dir, sDir), 0.0);
+          float dayVis = smoothstep(-0.18, 0.14, sDir.y);
+          col += uSunColor * (pow(sDot, 6.0) * 0.35 + pow(sDot, 72.0) * 0.65) * dayVis;
+
+          if (dir.y > 0.04) {
+            vec2 uv = dir.xz / (dir.y + 0.22);
+            float n = noise(uv * 2.2 + vec2(uTime * 0.006, 0.0)) * 0.6
+                    + noise(uv * 4.8 - vec2(0.0, uTime * 0.004)) * 0.4;
+            float cirrus = smoothstep(0.56, 0.88, n) * smoothstep(0.04, 0.32, dir.y) * 0.24;
+            vec3 cirrusCol = mix(uHorizonColor * 1.15, vec3(1.0, 0.99, 0.96), 0.55 * dayVis);
+            col = mix(col, cirrusCol, cirrus);
+          }
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(3200, 32, 24), skyMat));
+
+    const sunDisk = new THREE.Mesh(
+      new THREE.SphereGeometry(58, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false })
+    );
+    scene.add(sunDisk);
+
+    const moonDisk = new THREE.Mesh(
+      new THREE.SphereGeometry(42, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xeef4ff, fog: false })
+    );
+    scene.add(moonDisk);
+
+    const STAR_COUNT = 1600;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(Math.random() * 0.94 + 0.06);
+      const r = 2800;
+      starPositions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = r * Math.cos(phi);
+      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 7.5,
+      transparent: true,
+      opacity: 0.0,
+      fog: false,
+      depthWrite: false
+    });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // =========================================================================
+    // 6. SHARED TERRAIN UNIFORMS + FLAT 100-RAI MEADOW & CURVED BEACH
+    // =========================================================================
+    const worldLight = {
+      uGrassTex:     { value: grassTex },
+      uSandTex:      { value: sandTex },
+      uSunDir:       { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
+      uSunColor:     { value: new THREE.Color(0xfff9e6) },
+      uSkyTop:       { value: new THREE.Color(0x145ec7) },
+      uHorizonColor: { value: new THREE.Color(0x9bd4ff) },
+      uAmbientInt:   { value: 0.74 },
+      uLightInt:     { value: 1.15 },
+      uTime:         { value: 0.0 },
+      uFogDensity:   { value: FOG_DENSITY }
+    };
+
+    // สร้างแกน Z แบบไม่สม่ำเสมอเพื่อให้ชายหาด (160..290) ละเอียดรับแนวอ่าวโค้ง
+    const zSamples = [
+      -1050, -680, -420, -260, -180, -160, -100, -40, 20, 80, 140, 155, 160
+    ];
+    for (let z = 166; z <= 252; z += 4) zSamples.push(z);
+    for (let z = 260; z <= 340; z += 10) zSamples.push(z);
+    zSamples.push(400, 520, 720, 1050);
+
+    const segX = 200;
+    const segZ = zSamples.length - 1;
+    const terrainGeo = new THREE.PlaneGeometry(1, 1, segX, segZ);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const tPos = terrainGeo.attributes.position;
+    for (let iz = 0; iz <= segZ; iz++) {
+      const z = zSamples[iz];
+      for (let ix = 0; ix <= segX; ix++) {
+        const u = (ix / segX) * 2.0 - 1.0; // [-1, +1]
+        const sgn = u < 0 ? -1 : 1;
+        const au = Math.abs(u);
+        const x = sgn * (480 * au + 1920 * au * au * au); // แน่นตรงกลาง ±480 ม., กว้างสุด ±2400 ม.
+        const idx = iz * (segX + 1) + ix;
+        tPos.setXYZ(idx, x, getGroundY(x, z), z);
+      }
+    }
+    tPos.needsUpdate = true;
+    terrainGeo.computeVertexNormals();
+
+    const terrainMat = new THREE.ShaderMaterial({
+      uniforms: worldLight,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uGrassTex;
+        uniform sampler2D uSandTex;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uSkyTop;
+        uniform vec3 uHorizonColor;
+        uniform float uAmbientInt;
+        uniform float uLightInt;
+        uniform float uTime;
+        uniform float uFogDensity;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+
+        float getShorelineZ(float x) {
+          return 220.0
+            + sin(x * 0.012 + 0.5) * 6.2
+            + sin(x * 0.027 - 1.2) * 3.1
+            + cos(x * 0.0058 + 1.9) * 1.8;
+        }
+
+        void main() {
+          vec2 wp = vWorldPos.xz;
+          float dist = length(cameraPosition - vWorldPos);
+
+          // ซ้อนลายหญ้า 3 ระดับเพื่อไม่ให้เห็นตารางซ้ำทั้งใกล้และไกลสุดสายตา 100 ไร่
+          vec2 uv1 = wp * 0.22;
+          mat2 rot1 = mat2(0.76, 0.65, -0.65, 0.76);
+          mat2 rot2 = mat2(-0.42, 0.91, -0.91, -0.42);
+          vec2 uv2 = (rot1 * wp) * 0.078 + vec2(4.2, 1.7);
+          vec2 uv3 = (rot2 * wp) * 0.019 + vec2(1.3, 6.1);
+
+          vec3 nearGrass = mix(texture2D(uGrassTex, uv1).rgb, texture2D(uGrassTex, uv2).rgb, 0.45);
+          vec3 farGrass = texture2D(uGrassTex, uv3).rgb;
+          vec3 grassCol = mix(nearGrass, farGrass, smoothstep(70.0, 320.0, dist) * 0.52);
+
+          // โทนสีเขียวนุ่มๆ ให้มีมิติทุ่งหญ้ากว้าง
+          float macroVar = noise(wp * 0.0042);
+          grassCol *= mix(vec3(0.92, 0.98, 0.88), vec3(1.05, 1.04, 0.90), macroVar);
+
+          // เส้นตัดหญ้า -> ทราย เป็นเส้นตรงขนานขอบล่างแปลง 100 ไร่ (z = 160)
+          float edgeGrain = (noise(wp * 0.14) - 0.5) * 0.65;
+          float sandMask = smoothstep(159.3, 160.7, vWorldPos.z + edgeGrain);
+          vec3 sandCol = mix(
+            texture2D(uSandTex, wp * 0.18).rgb,
+            texture2D(uSandTex, (rot1 * wp) * 0.065 + vec2(2.1, 3.4)).rgb,
+            0.35
+          );
+
+          // แนวทรายเปียกสีเข้มแนบขอบน้ำอ่าวโค้ง
+          float shoreDist = vWorldPos.z - getShorelineZ(vWorldPos.x);
+          float wetMask = smoothstep(-5.5, 0.6, shoreDist) * sandMask;
+          sandCol = mix(sandCol, sandCol * 0.64, wetMask * 0.78);
+
+          vec3 albedo = mix(grassCol, sandCol, sandMask);
+
+          // เงาเมฆลอยจางๆ บนทุ่งหญ้ากว้าง
+          float cloudShad = noise(wp * 0.0028 + vec2(uTime * 0.010, uTime * 0.004));
+          float shadowMult = mix(0.88, 1.05, smoothstep(0.32, 0.70, cloudShad));
+
+          vec3 n = normalize(vNormalW);
+          vec3 lDir = normalize(uSunDir.y >= 0.0 ? uSunDir : -uSunDir);
+          float ndl = max(dot(n, lDir), 0.0);
+          vec3 hemi = mix(vec3(0.46, 0.42, 0.34), uSkyTop * 0.9 + vec3(0.35), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
+          vec3 col = albedo * (hemi * uAmbientInt + uSunColor * ndl * uLightInt * shadowMult);
+
+          float f = dist * uFogDensity;
+          float fogFactor = 1.0 - exp(-(f * f));
+          col = mix(col, uHorizonColor, clamp(fogFactor, 0.0, 1.0));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.frustumCulled = false;
+    scene.add(terrainMesh);
+
+    // =========================================================================
+    // 7. 3-LAYER STRAIGHT PARALLEL STEPPE MOUNTAINS (Crisp Overlapping Ridges)
+    // =========================================================================
+    function createRidgeMesh({
+      zFoot, zCrest, zBack, minH, maxH,
+      f1, f2, f3, p1, p2, p3,
+      crestWaveAmp, foldAmp, foldFreq,
+      tintHex, hazeMix
+    }) {
+      const rxSeg = 220;
+      const rzSeg = 34;
+      const geo = new THREE.PlaneGeometry(1, 1, rxSeg, rzSeg);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+
+      for (let iz = 0; iz <= rzSeg; iz++) {
+        // iz = 0 อยู่ทิศเหนือ (zBack), iz = rzSeg อยู่ด้านหน้า (zFoot) เพื่อให้ Normal หันขึ้น +Y
+        const vf = iz / rzSeg; // 0 = back foot, 1 = front foot
+        const uPeak = 0.42;    // ตำแหน่งสันเขา
+
+        for (let ix = 0; ix <= rxSeg; ix++) {
+          const ux = (ix / rxSeg) * 2.0 - 1.0;
+          const sgn = ux < 0 ? -1 : 1;
+          const au = Math.abs(ux);
+          // หนาแน่นกลางจอ ±700 ม. และทอดยาวตรงสุดสายตา ±2400 ม. ไม่โอบโค้งข้าง
+          const x = sgn * (700 * au + 1700 * au * au * au);
+
+          // ความสูงสันเขาทอดสลับยอดและหุบเขาโค้งต่อเนื่องอยู่ในช่วง [minH, maxH] เป๊ะๆ
+          const w1 = Math.sin(x * f1 + p1) * 0.50;
+          const w2 = Math.sin(x * f2 + p2) * 0.30;
+          const w3 = (1.0 - Math.abs(Math.sin(x * f3 + p3))) * 0.40 - 0.20;
+          const n = Math.max(0, Math.min(1, 0.5 + (w1 + w2 + w3) * 0.58));
+          const crestH = minH + (maxH - minH) * n;
+
+          // บิดตำแหน่งแนวสันเขาไปมาเล็กน้อยให้มีมิติพารัลแลกซ์
+          const cz = zCrest + Math.sin(x * 0.0046 + p1) * crestWaveAmp + Math.cos(x * 0.009 + p2) * (crestWaveAmp * 0.35);
+
+          let z, sProfile;
+          if (vf >= uPeak) {
+            // ลาดด้านหน้า (หันเข้าหาแปลง 100 ไร่)
+            const t = (vf - uPeak) / (1.0 - uPeak); // 0 = สันเขา, 1 = เชิงเขาหน้า
+            z = THREE.MathUtils.lerp(cz, zFoot, t);
+            sProfile = 1.0 - t;
+          } else {
+            // ลาดด้านหลัง
+            const t = (uPeak - vf) / uPeak; // 0 = สันเขา, 1 = เชิงเขาหลัง
+            z = THREE.MathUtils.lerp(cz, zBack, t);
+            sProfile = 1.0 - t;
+          }
+
+          // ทรงภูเขาสเตปป์: โคนลาดนุ่ม สันค่อนข้างชัด
+          const baseShape = Math.pow(Math.sin(sProfile * Math.PI * 0.5), 1.32);
+
+          // ร่องเนินและสันย่อยพาดลงมาตามความลาดเพื่อรับแสง-เงาเหมือนภาพทุ่งสเตปป์
+          const foldEnv = Math.sin(sProfile * Math.PI);
+          const foldWave = Math.sin(x * foldFreq + Math.sin(x * 0.0068 + p2) * 2.1 + sProfile * 1.45)
+                         + Math.cos(x * (foldFreq * 0.56) - sProfile * 0.9 + p3) * 0.45;
+          const fold = foldWave * foldAmp * foldEnv;
+
+          let y = crestH * baseShape + fold;
+          // กดขอบโคนหน้า-หลังให้ฝังใต้พื้นราบเล็กน้อย กันรอยต่อลอย
+          if (vf === 0 || vf === 1) y = -0.35;
+          else y = Math.max(-0.2, y);
+
+          const idx = iz * (rxSeg + 1) + ix;
+          pos.setXYZ(idx, x, y, z);
+        }
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uGrassTex:     worldLight.uGrassTex,
+          uSunDir:       worldLight.uSunDir,
+          uSunColor:     worldLight.uSunColor,
+          uSkyTop:       worldLight.uSkyTop,
+          uHorizonColor: worldLight.uHorizonColor,
+          uAmbientInt:   worldLight.uAmbientInt,
+          uLightInt:     worldLight.uLightInt,
+          uTime:         worldLight.uTime,
+          uFogDensity:   worldLight.uFogDensity,
+          uLayerTint:    { value: new THREE.Color(tintHex) },
+          uHazeMix:      { value: hazeMix }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          varying vec3 vNormalW;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uGrassTex;
+          uniform vec3 uSunDir;
+          uniform vec3 uSunColor;
+          uniform vec3 uSkyTop;
+          uniform vec3 uHorizonColor;
+          uniform float uAmbientInt;
+          uniform float uLightInt;
+          uniform float uTime;
+          uniform float uFogDensity;
+          uniform vec3 uLayerTint;
+          uniform float uHazeMix;
+          varying vec3 vWorldPos;
+          varying vec3 vNormalW;
+
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+          }
+
+          void main() {
+            vec2 wp = vWorldPos.xz;
+            mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+            vec3 g1 = texture2D(uGrassTex, wp * 0.045).rgb;
+            vec3 g2 = texture2D(uGrassTex, (rot * wp) * 0.016 + vec2(2.7, 5.1)).rgb;
+            vec3 grass = mix(g1, g2, 0.55);
+
+            // เพิ่มความแตกต่างสีสันบนยอดเขาและร่องเงา
+            float macro = noise(wp * 0.0048);
+            vec3 albedo = grass * uLayerTint * mix(vec3(0.88, 0.94, 0.88), vec3(1.06, 1.05, 0.94), macro);
+
+            // เงาเมฆลอยผ่านหน้าผาและเนินหญ้า
+            float cloudShad = noise(wp * 0.0032 + vec2(uTime * 0.010, uTime * 0.004));
+            float shMult = mix(0.76, 1.08, smoothstep(0.30, 0.68, cloudShad));
+
+            vec3 n = normalize(vNormalW);
+            vec3 lDir = normalize(uSunDir.y >= 0.0 ? uSunDir : -uSunDir);
+            float ndl = max(dot(n, lDir), 0.0);
+
+            // เพิ่มคอนทราสต์แสง-เงาระหว่างด้านรับแดดกับร่องเนินให้รอยตัดระหว่างชั้นคมชัด
+            vec3 hemi = mix(vec3(0.28, 0.34, 0.30), uSkyTop * 0.82 + vec3(0.30), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
+            vec3 col = albedo * (hemi * (uAmbientInt * 0.82) + uSunColor * ndl * (uLightInt * 1.28) * shMult);
+
+            // แยกชั้นระยะด้วยหมอกสีฟ้าอ่อนเฉพาะแต่ละชั้น + หมอกตามระยะจริง
+            float dist = length(cameraPosition - vWorldPos);
+            float f = dist * uFogDensity;
+            float distFog = 1.0 - exp(-(f * f));
+            float totalFog = clamp(max(distFog, uHazeMix * 0.85), 0.0, 1.0);
+            col = mix(col, uHorizonColor, totalFog);
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // ชั้นใกล้: สูง ~40–55 ม. (โคนเริ่มพ้นขอบที่ราบ z = -175)
+    createRidgeMesh({
+      zFoot: -175, zCrest: -290, zBack: -410,
+      minH: 40, maxH: 55,
+      f1: 0.0138, f2: 0.0285, f3: 0.0066,
+      p1: 0.4, p2: 1.9, p3: 0.7,
+      crestWaveAmp: 14, foldAmp: 3.8, foldFreq: 0.036,
+      tintHex: 0xdfeecf, hazeMix: 0.04
+    });
+
+    // ชั้นกลาง: สูง ~80–110 ม. (วางสลับยอดกับชั้นใกล้)
+    createRidgeMesh({
+      zFoot: -325, zCrest: -445, zBack: -580,
+      minH: 80, maxH: 110,
+      f1: 0.0112, f2: 0.0242, f3: 0.0054,
+      p1: 2.6, p2: 0.7, p3: 2.1,
+      crestWaveAmp: 18, foldAmp: 7.2, foldFreq: 0.028,
+      tintHex: 0xaed4b0, hazeMix: 0.16
+    });
+
+    // ชั้นไกล: สูง ~130–170 ม. (ทอดยาวเป็นฉากหลังสุดสายตา)
+    createRidgeMesh({
+      zFoot: -480, zCrest: -635, zBack: -880,
+      minH: 130, maxH: 170,
+      f1: 0.0090, f2: 0.0195, f3: 0.0046,
+      p1: 4.5, p2: 3.1, p3: 3.8,
+      crestWaveAmp: 22, foldAmp: 10.5, foldFreq: 0.022,
+      tintHex: 0x83b9b5, hazeMix: 0.30
+    });
+
+    // =========================================================================
+    // 8. ANIMATED OCEAN SHADER (Curved Bay Mesh + 3-Layer Normal + Foam 003 Lace)
+    // =========================================================================
+    const oceanUniforms = {
+      uTime:         { value: 0 },
+      uSunDir:       { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
+      uSunColor:     { value: new THREE.Color(0xfff9e6) },
+      uDeepColor:    { value: new THREE.Color(0x203e5f) },
+      uShallowColor: { value: new THREE.Color(0x3a6080) },
+      uHorizonColor: { value: new THREE.Color(0x9bd4ff) },
+      uFogDensity:   { value: FOG_DENSITY },
+      uNormalMap:    { value: waterNormalTex },
+      uHasNormalMap: { value: 0.0 },
+      uFoamMap:      { value: foamTex },
+      uHasFoamMap:   { value: 0.0 }
+    };
+
+    const oceanMat = new THREE.ShaderMaterial({
+      uniforms: oceanUniforms,
+      transparent: true,
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vWorldPos;
+        varying float vWaveHeight;
+        varying float vShoreDist;
+
+        float getShorelineZ(float x) {
+          return 220.0
+            + sin(x * 0.012 + 0.5) * 6.2
+            + sin(x * 0.027 - 1.2) * 3.1
+            + cos(x * 0.0058 + 1.9) * 1.8;
+        }
+
+        float hash2v(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise2v(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash2v(i), hash2v(i + vec2(1.0, 0.0)), u.x),
+            mix(hash2v(i + vec2(0.0, 1.0)), hash2v(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        void main() {
+          // position.x = World X, position.z = shoreDist (-4.0 .. +1600.0)
+          float wx = position.x;
+          float d = position.z;
+          float shoreZ = getShorelineZ(wx);
+          float wz = shoreZ + d;
+
+          // คลื่นหลักซัดเข้าหาฝั่ง (-Z) ตามแนวโค้งของอ่าว
+          float curve = (noise2v(vec2(wx * 0.032, uTime * 0.02)) - 0.5) * 2.4;
+          float swell1 = sin((d + curve) * 0.40 + uTime * 1.45) * 0.068;
+          float swell2 = sin(wx * 0.075 + wz * 0.16 + uTime * 1.05) * 0.045;
+          float swell3 = sin(wx * -0.055 + wz * 0.24 + uTime * 1.25) * 0.026;
+          float shoreDamp = smoothstep(0.0, 10.0, d);
+          float w = (swell1 + swell2 + swell3) * shoreDamp;
+
+          float wy = -0.35 + w;
+          // โซนน้ำเลียชายหาด (-4 .. 0 ม.) ยกขึ้นตามความชันหาดทราย 2.5 ซม. กันซ้อนจม
+          if (d <= 0.0) {
+            float bw = max(1.0, shoreZ - 160.0);
+            float t = clamp((wz - 160.0) / bw, 0.0, 1.0);
+            float beachY = -0.35 * (0.35 * t + 0.65 * t * t);
+            wy = beachY + 0.025;
+          }
+
+          vec4 wp = modelMatrix * vec4(wx, wy, wz, 1.0);
+          vWorldPos = wp.xyz;
+          vWaveHeight = w;
+          vShoreDist = d;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uSunDir;
+        uniform vec3 uSunColor;
+        uniform vec3 uDeepColor;
+        uniform vec3 uShallowColor;
+        uniform vec3 uHorizonColor;
+        uniform float uFogDensity;
+        uniform sampler2D uNormalMap;
+        uniform float uHasNormalMap;
+        uniform sampler2D uFoamMap;
+        uniform float uHasFoamMap;
+        varying vec3 vWorldPos;
+        varying float vWaveHeight;
+        varying float vShoreDist;
+
+        float hash2(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float valueNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash2(i);
+          float b = hash2(i + vec2(1.0, 0.0));
+          float c = hash2(i + vec2(0.0, 1.0));
+          float d = hash2(i + vec2(1.0, 1.0));
+          return a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
+        }
+        float fbm2(vec2 p) {
+          float val = 0.0;
+          float amp = 0.5;
+          float freq = 1.0;
+          for (int i = 0; i < 2; i++) {
+            val += amp * valueNoise(p * freq);
+            freq *= 2.02;
+            amp *= 0.5;
+          }
+          return val;
+        }
+
+        void main() {
+          vec3 viewDir = normalize(cameraPosition - vWorldPos);
+          vec2 p = vWorldPos.xz;
+          float dist = length(cameraPosition - vWorldPos);
+          float shoreDist = vShoreDist;
+
+          // ซ้อน Normal Map 3 ชั้นหมุนคนละมุม
+          vec2 ripple = vec2(0.0);
+          vec3 normal;
+          if (uHasNormalMap > 0.5) {
+            mat2 rot1 = mat2(0.80, -0.60, 0.60, 0.80);
+            mat2 rot2 = mat2(-0.50, -0.866, 0.866, -0.50);
+            vec2 uv1 = p * 0.085 + vec2(uTime * 0.016, uTime * 0.012);
+            vec2 uv2 = (rot1 * p) * 0.052 + vec2(-uTime * 0.011, uTime * 0.014);
+            vec2 uv3 = (rot2 * p) * 0.175 + vec2(uTime * 0.022, -uTime * 0.013);
+
+            vec3 n1 = texture2D(uNormalMap, uv1).rgb * 2.0 - 1.0;
+            vec3 n2 = texture2D(uNormalMap, uv2).rgb * 2.0 - 1.0;
+            vec3 n3 = texture2D(uNormalMap, uv3).rgb * 2.0 - 1.0;
+
+            float rippleFade = 1.0 - smoothstep(80.0, 620.0, dist) * 0.52;
+            ripple = (n1.xy * 0.55 + n2.xy * 0.45 + n3.xy * 0.30) * 1.45 * rippleFade;
+            normal = normalize(vec3(ripple.x, 1.0, ripple.y));
+          } else {
+            float nx = cos(p.x * 0.25 + uTime * 1.2) * 0.04;
+            float nz = sin(p.y * 0.30 + uTime * 1.0) * 0.04;
+            ripple = vec2(nx, nz);
+            normal = normalize(vec3(nx, 1.0, nz));
+          }
+
+          float depthT = smoothstep(0.0, 95.0, shoreDist);
+          vec3 baseCol = mix(uShallowColor, uDeepColor, depthT);
+
+          vec3 lDir = normalize(uSunDir.y >= -0.05 ? uSunDir : -uSunDir);
+          float slopeShade = clamp(dot(normal, lDir) * 0.65 + 0.42, 0.0, 1.0);
+          vec3 col = baseCol * mix(0.55, 1.22, slopeShade);
+
+          float ndv = max(dot(viewDir, normal), 0.0);
+          float fresnel = 0.10 + 0.90 * pow(max(1.0 - ndv, 0.0), 3.0);
+          vec3 skyRefl = mix(uHorizonColor * 0.52, uHorizonColor * 0.98 + uSunColor * 0.14, clamp(normal.z * 1.8 + 0.48, 0.0, 1.0));
+          col = mix(col, skyRefl, clamp(fresnel * 0.68, 0.0, 0.80));
+
+          vec3 halfV = normalize(lDir + viewDir);
+          float spec = pow(max(dot(normal, halfV), 0.0), 160.0) * 1.35
+                     + pow(max(dot(normal, halfV), 0.0), 28.0) * 0.24;
+          col += uSunColor * spec;
+
+          // ฟองคลื่นลูกไม้ Foam 003 ซ้อน 2 ชั้นไหลเข้าหาหาด
+          vec2 foamWarp = ripple * 0.55;
+          vec2 fUv1 = vec2(p.x * 0.14, p.y * 0.16 + uTime * 0.036) + foamWarp * 0.08;
+          vec2 fUv2 = vec2(p.x * 0.23 + 3.7, p.y * 0.25 + uTime * 0.022) - foamWarp * 0.06;
+          float lace, fineBubbles;
+          if (uHasFoamMap > 0.5) {
+            float f1 = texture2D(uFoamMap, fUv1).r;
+            float f2 = texture2D(uFoamMap, fUv2).r;
+            lace = f1 * 0.62 + f2 * 0.38;
+            fineBubbles = f2;
+          } else {
+            float nF1 = fbm2(p * 0.45 + vec2(0.0, uTime * 0.35));
+            float nF2 = fbm2(p * 0.95 + vec2(2.1, uTime * 0.22));
+            lace = nF1 * 0.65 + nF2 * 0.35;
+            fineBubbles = nF2;
+          }
+
+          // 1) คลื่นซัด 3 ระลอกขนานอ่าวโค้ง
+          float surfZone = smoothstep(-0.6, 1.5, shoreDist) * (1.0 - smoothstep(14.0, 32.0, shoreDist));
+          float waveWarp = (fbm2(vec2(p.x * 0.042, uTime * 0.03)) - 0.5) * 4.5
+                         + sin(p.x * 0.068 + uTime * 0.18) * 1.4
+                         + sin(p.x * -0.041 + 1.9) * 1.1;
+          float surfPhase = fract((shoreDist + waveWarp) * 0.088 + uTime * 0.135);
+          float lipDist = abs(surfPhase - 0.18);
+          float crestLip = exp(-min(lipDist * lipDist * 190.0, 40.0));
+          float wakeMask = smoothstep(0.14, 0.22, surfPhase) * (1.0 - smoothstep(0.24, 0.76, surfPhase));
+          float lipFoam = crestLip * smoothstep(0.20, 0.58, lace + 0.18);
+          float wakeThresh = mix(0.32, 0.72, smoothstep(0.22, 0.74, surfPhase));
+          float wakeFoam = wakeMask * smoothstep(wakeThresh, wakeThresh + 0.24, lace) * 0.85;
+          float rollingFoam = (lipFoam * 1.05 + wakeFoam) * surfZone;
+
+          // 2) ฟองน้ำเลียทรายเข้า-ออกแนบชายหาด (ลามขึ้นมาบนทราย -2.6 .. +1.6 ม.)
+          float swashCurve = (fbm2(vec2(p.x * 0.065, 2.7)) - 0.5) * 1.5;
+          float swashCycle = sin(uTime * 1.05 + fbm2(vec2(p.x * 0.045, 5.1)) * 4.2);
+          float swashPos = -0.35 + swashCycle * 1.95 + swashCurve * 0.35;
+          float swashWidth = 1.0 - smoothstep(0.0, 1.55, abs(shoreDist - swashPos));
+          float swashSheet = smoothstep(swashPos - 0.45, swashPos + 0.45, shoreDist);
+          float swashRim = swashWidth * smoothstep(0.22, 0.54, lace + 0.18);
+          float swashInner = swashSheet * (1.0 - smoothstep(0.5, 4.2, shoreDist)) * smoothstep(0.46, 0.78, lace) * 0.72;
+          float swashFoam = max(swashRim, swashInner) * (1.0 - smoothstep(3.8, 6.2, shoreDist));
+
+          // 3) ประกายฟองบางๆ บนยอดคลื่นน้ำลึก
+          float deepMask = smoothstep(16.0, 36.0, shoreDist);
+          float crestBoost = smoothstep(0.035, 0.115, vWaveHeight);
+          float whitecap = deepMask * crestBoost * smoothstep(0.56, 0.86, fineBubbles) * 0.40;
+
+          float totalFoam = clamp(max(max(rollingFoam, swashFoam), whitecap), 0.0, 1.0);
+          float bright = clamp(uHorizonColor.r * 0.30 + uHorizonColor.g * 0.59 + uHorizonColor.b * 0.11, 0.18, 1.0);
+          vec3 foamCol = mix(vec3(0.94, 0.97, 1.0), uSunColor * 1.05, 0.25) * bright;
+          col = mix(col, foamCol, totalFoam * 0.88);
+
+          float f = dist * uFogDensity;
+          float fogFactor = 1.0 - exp(-(f * f));
+          col = mix(col, uHorizonColor, clamp(fogFactor, 0.0, 1.0));
+
+          float waterAlpha = swashSheet * mix(0.22, 0.96, smoothstep(-0.5, 7.5, shoreDist));
+          float finalAlpha = max(waterAlpha, totalFoam * 0.90);
+          if (finalAlpha < 0.015) discard;
+          gl_FragColor = vec4(col, finalAlpha);
+        }
+      `
+    });
+
+    // สร้างเมชทะเลที่ดัดแนวขอบตาม getShorelineZ(x) และละเอียดช่วงชายหาด
+    const oxSeg = 200;
+    const ozSeg = 96;
+    const oceanGeo = new THREE.PlaneGeometry(1, 1, oxSeg, ozSeg);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const oPos = oceanGeo.attributes.position;
+    for (let iz = 0; iz <= ozSeg; iz++) {
+      const v = iz / ozSeg; // 0 = ฝั่งหาด (-4 ม.), 1 = ทะเลไกล (+1600 ม.)
+      const d = -4.0 + 1604.0 * (0.045 * v + 0.955 * v * v * v);
+      for (let ix = 0; ix <= oxSeg; ix++) {
+        const u = (ix / oxSeg) * 2.0 - 1.0;
+        const sgn = u < 0 ? -1 : 1;
+        const au = Math.abs(u);
+        const x = sgn * (480 * au + 1920 * au * au * au);
+        const idx = iz * (oxSeg + 1) + ix;
+        oPos.setXYZ(idx, x, 0, d); // เก็บ shoreDist ใน z เพื่อให้ Vertex Shader ดัดโค้ง
+      }
+    }
+    oPos.needsUpdate = true;
+
+    const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.frustumCulled = false;
+    scene.add(oceanMesh);
+
+    // =========================================================================
+    // 9. DUAL TOGGLEABLE GRIDS — Option A (100 Rai + Center 40×25m Home Plot)
+    // =========================================================================
+    const gridRaiGroup = new THREE.Group();
+    const gridHomeGroup = new THREE.Group();
+
+    function makeGroundLabel(text, w, h, bg = 'rgba(15, 23, 42, 0.65)', color = '#ffffff') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(18, 12, 476, 116, 58);
+      ctx.fill();
+      ctx.font = 'bold 64px "Noto Sans Thai", sans-serif';
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 256, 72);
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
+    function buildGrid100Rai() {
+      const y = 0.045;
+      const minorVerts = [];
+      const majorVerts = [];
+
+      for (let x = -RAI_W / 2; x <= RAI_W / 2; x += 10) {
+        const isMajor = (x % 50 === 0);
+        const arr = isMajor ? majorVerts : minorVerts;
+        arr.push(x, y, -RAI_D / 2, x, y, RAI_D / 2);
+      }
+      for (let z = -RAI_D / 2; z <= RAI_D / 2; z += 10) {
+        const isMajor = (z % 50 === 0 || Math.abs(z) === RAI_D / 2);
+        const arr = isMajor ? majorVerts : minorVerts;
+        arr.push(-RAI_W / 2, y, z, RAI_W / 2, y, z);
+      }
+
+      const minorGeo = new THREE.BufferGeometry();
+      minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorVerts, 3));
+      gridRaiGroup.add(new THREE.LineSegments(
+        minorGeo,
+        new THREE.LineBasicMaterial({ color: 0xecfdf5, transparent: true, opacity: 0.22, depthWrite: false })
+      ));
+
+      const majorGeo = new THREE.BufferGeometry();
+      majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorVerts, 3));
+      gridRaiGroup.add(new THREE.LineSegments(
+        majorGeo,
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.52, depthWrite: false })
+      ));
+
+      // เส้นขอบแปลง 100 ไร่
+      const bPts = [
+        new THREE.Vector3(-RAI_W / 2, y + 0.02, -RAI_D / 2),
+        new THREE.Vector3( RAI_W / 2, y + 0.02, -RAI_D / 2),
+        new THREE.Vector3( RAI_W / 2, y + 0.02,  RAI_D / 2),
+        new THREE.Vector3(-RAI_W / 2, y + 0.02,  RAI_D / 2)
+      ];
+      gridRaiGroup.add(new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(bPts),
+        new THREE.LineBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.95, depthWrite: false })
+      ));
+
+      // หมุดมุมเขต 100 ไร่ 4 มุม (สูง 1.8 ม. มองเห็นจากไกล)
+      const postGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.8, 12);
+      const postMat = new THREE.MeshBasicMaterial({ color: 0xd1fae5 });
+      const capGeo = new THREE.SphereGeometry(0.32, 12, 12);
+      const capMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+      [[-250, -160], [250, -160], [-250, 160], [250, 160]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(postGeo, postMat);
+        post.position.set(px, 0.9, pz);
+        const cap = new THREE.Mesh(capGeo, capMat);
+        cap.position.set(px, 1.9, pz);
+        gridRaiGroup.add(post, cap);
+      });
+
+      const label500 = makeGroundLabel('500 ม. (100 ไร่)', 28, 7.6, 'rgba(6, 78, 59, 0.72)', '#ecfdf5');
+      label500.position.set(0, 0.06, -RAI_D / 2 - 5.2);
+      gridRaiGroup.add(label500);
+
+      const label320 = makeGroundLabel('320 ม.', 20, 5.5, 'rgba(6, 78, 59, 0.72)', '#ecfdf5');
+      label320.position.set(RAI_W / 2 + 5.0, 0.06, 0);
+      label320.rotation.z = -Math.PI / 2;
+      gridRaiGroup.add(label320);
+
+      scene.add(gridRaiGroup);
+    }
+
+    function buildGridHome1000() {
+      const y = 0.065;
+      const minorVerts = [];
+      const majorVerts = [];
+
+      for (let x = -HOME_W / 2; x <= HOME_W / 2; x += 1) {
+        const isMajor = (x % 5 === 0);
+        const arr = isMajor ? majorVerts : minorVerts;
+        arr.push(x, y, -HOME_D / 2, x, y, HOME_D / 2);
+      }
+      for (let z = -HOME_D / 2; z <= HOME_D / 2; z += 1) {
+        const isMajor = (Math.abs(z) === HOME_D / 2 || Math.abs((z + HOME_D / 2) % 5) < 0.001);
+        const arr = isMajor ? majorVerts : minorVerts;
+        arr.push(-HOME_W / 2, y, z, HOME_W / 2, y, z);
+      }
+
+      const minorGeo = new THREE.BufferGeometry();
+      minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorVerts, 3));
+      gridHomeGroup.add(new THREE.LineSegments(
+        minorGeo,
+        new THREE.LineBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.28, depthWrite: false })
+      ));
+
+      const majorGeo = new THREE.BufferGeometry();
+      majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorVerts, 3));
+      gridHomeGroup.add(new THREE.LineSegments(
+        majorGeo,
+        new THREE.LineBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.68, depthWrite: false })
+      ));
+
+      const bPts = [
+        new THREE.Vector3(-HOME_W / 2, y + 0.012, -HOME_D / 2),
+        new THREE.Vector3( HOME_W / 2, y + 0.012, -HOME_D / 2),
+        new THREE.Vector3( HOME_W / 2, y + 0.012,  HOME_D / 2),
+        new THREE.Vector3(-HOME_W / 2, y + 0.012,  HOME_D / 2)
+      ];
+      gridHomeGroup.add(new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(bPts),
+        new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.96, depthWrite: false })
+      ));
+
+      const postGeo = new THREE.CylinderGeometry(0.05, 0.06, 0.34, 12);
+      const postMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      [[-20, -12.5], [20, -12.5], [-20, 12.5], [20, 12.5]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(postGeo, postMat);
+        post.position.set(px, 0.17, pz);
+        gridHomeGroup.add(post);
+      });
+
+      const label40 = makeGroundLabel('40 ม.', 4.4, 1.2, 'rgba(120, 53, 15, 0.72)', '#fef3c7');
+      label40.position.set(0, 0.08, -HOME_D / 2 - 1.35);
+      gridHomeGroup.add(label40);
+
+      const label25 = makeGroundLabel('25 ม.', 4.4, 1.2, 'rgba(120, 53, 15, 0.72)', '#fef3c7');
+      label25.position.set(HOME_W / 2 + 1.35, 0.08, 0);
+      label25.rotation.z = -Math.PI / 2;
+      gridHomeGroup.add(label25);
+
+      scene.add(gridHomeGroup);
+    }
+
+    buildGrid100Rai();
+    buildGridHome1000();
+
+    // =========================================================================
+    // 10. HERO CUMULUS CLOUDS (Scaled Behind Layer-3 Mountains & Far Sea)
+    // =========================================================================
+    const cloudShared = {
+      uLitColor:    { value: new THREE.Color(0xffffff) },
+      uShadowColor: { value: new THREE.Color(0x88a4c7) },
+      uSunColor:    { value: new THREE.Color(0xfff9e6) },
+      uFogColor:    { value: new THREE.Color(0x9bd4ff) },
+      uSunDir:      { value: new THREE.Vector3(0, 0.8, 0.24).normalize() }
+    };
+
+    const cloudTextures = [
+      createCumulusTexture(1.2),
+      createCumulusTexture(4.6),
+      createCumulusTexture(8.9),
+      createCumulusTexture(13.3)
+    ];
+
+    const cloudBanks = [];
+
+    function createCloudPlane(x, y, z, w, h, texIdx, speed, overhead = false) {
+      const mat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uMap:         { value: cloudTextures[texIdx % cloudTextures.length] },
+          uLitColor:    cloudShared.uLitColor,
+          uShadowColor: cloudShared.uShadowColor,
+          uSunColor:    cloudShared.uSunColor,
+          uFogColor:    cloudShared.uFogColor,
+          uSunDir:      cloudShared.uSunDir
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vWorldPos;
+          void main() {
+            vUv = uv;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uMap;
+          uniform vec3 uLitColor;
+          uniform vec3 uShadowColor;
+          uniform vec3 uSunColor;
+          uniform vec3 uFogColor;
+          uniform vec3 uSunDir;
+          varying vec2 vUv;
+          varying vec3 vWorldPos;
+
+          void main() {
+            vec4 tex = texture2D(uMap, vUv);
+            if (tex.a < 0.04) discard;
+            float topLit = tex.r;
+            float core = tex.g;
+            vec3 viewDir = normalize(vWorldPos);
+            float sunDot = max(dot(viewDir, normalize(uSunDir)), 0.0);
+
+            vec3 col = mix(uShadowColor, uLitColor, clamp(topLit * 0.92 + (1.0 - core) * 0.25, 0.0, 1.0));
+            col += uSunColor * (1.0 - core) * pow(max(sunDot, 0.0), 2.5) * 0.55;
+            col = mix(col, uFogColor, 0.14);
+
+            gl_FragColor = vec4(col, tex.a * 0.96);
+          }
+        `
+      });
+
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.position.set(x, y, z);
+      if (overhead) {
+        mesh.rotation.x = Math.PI / 2;
+      } else {
+        mesh.lookAt(0, y, 0);
+      }
+      scene.add(mesh);
+      cloudBanks.push({ mesh, speed, overhead, baseY: y });
+    }
+
+    // แนวเมฆก้อนยักษ์ทิศเหนือ (ลอยอยู่ด้านหลังภูเขาชั้นที่ 3)
+    createCloudPlane(    0, 340, -1350, 1080, 680, 0, 3.6);
+    createCloudPlane( -760, 310, -1380,  960, 620, 1, 2.8);
+    createCloudPlane(  780, 325, -1360,  980, 630, 2, 3.1);
+    createCloudPlane(-1520, 290, -1240,  900, 560, 3, 2.4);
+    createCloudPlane( 1540, 300, -1220,  920, 580, 0, 2.6);
+
+    // แนวเมฆทิศใต้เหนือทะเลกว้าง
+    createCloudPlane(    0, 320,  1480, 1120, 660, 2, -3.4);
+    createCloudPlane( -780, 290,  1450,  940, 580, 3, -2.7);
+    createCloudPlane(  800, 300,  1450,  960, 600, 1, -2.9);
+
+    // เมฆเหนือศีรษะสำหรับแหงนมองท้องฟ้า
+    for (let i = 0; i < 12; i++) {
+      const cx = (Math.random() - 0.5) * 2400;
+      const cz = (Math.random() - 0.5) * 2000;
+      const cy = 320 + Math.random() * 160;
+      createCloudPlane(cx, cy, cz, 280 + Math.random() * 180, 220 + Math.random() * 140, i, 4.2 + Math.random() * 2.5, true);
+    }
+
+    // =========================================================================
+    // 11. 24-HOUR TIME-OF-DAY CYCLE
+    // =========================================================================
+    const TIME_KEYS = [
+      { t: 0.0,  top: 0x050b1c, hor: 0x162442, sun: 0x9ec5ff, cLit: 0x4b5f82, cShad: 0x162036, oDeep: 0x051428, oShal: 0x0d2b45, lInt: 0.35, aInt: 0.30, star: 0.95 },
+      { t: 5.5,  top: 0x1d2b53, hor: 0xe3846b, sun: 0xffab78, cLit: 0xffcfb5, cShad: 0x614459, oDeep: 0x162f4e, oShal: 0x335370, lInt: 0.72, aInt: 0.48, star: 0.25 },
+      { t: 7.0,  top: 0x2d79d4, hor: 0xffd7b0, sun: 0xffe9bf, cLit: 0xfff6eb, cShad: 0x829aba, oDeep: 0x1f3f61, oShal: 0x385e7f, lInt: 1.05, aInt: 0.65, star: 0.0 },
+      { t: 13.5, top: 0x145ec7, hor: 0x9bd4ff, sun: 0xfff9e6, cLit: 0xffffff, cShad: 0x809ec2, oDeep: 0x203e5f, oShal: 0x3a6080, lInt: 1.15, aInt: 0.74, star: 0.0 },
+      { t: 16.5, top: 0x1f62b5, hor: 0xd9e0ed, sun: 0xfff0d1, cLit: 0xfff8eb, cShad: 0x8595ad, oDeep: 0x244260, oShal: 0x3f6480, lInt: 1.08, aInt: 0.66, star: 0.0 },
+      { t: 18.0, top: 0x264b6e, hor: 0xff9157, sun: 0xff7b42, cLit: 0xffc6a3, cShad: 0x6e4756, oDeep: 0x1a3350, oShal: 0x3d556b, lInt: 0.90, aInt: 0.50, star: 0.1 },
+      { t: 19.5, top: 0x121936, hor: 0x5c3e66, sun: 0xaecbff, cLit: 0x626b8c, cShad: 0x1d233d, oDeep: 0x081a33, oShal: 0x143652, lInt: 0.42, aInt: 0.34, star: 0.65 },
+      { t: 24.0, top: 0x050b1c, hor: 0x162442, sun: 0x9ec5ff, cLit: 0x4b5f82, cShad: 0x162036, oDeep: 0x051428, oShal: 0x0d2b45, lInt: 0.35, aInt: 0.30, star: 0.95 }
+    ];
+
+    const cTop = new THREE.Color(), cHor = new THREE.Color(), cSun = new THREE.Color();
+    const cCLit = new THREE.Color(), cCShad = new THREE.Color();
+    const cODeep = new THREE.Color(), cOShal = new THREE.Color();
+
+    function applyTime(rawHour) {
+      const h = ((rawHour % 24) + 24) % 24;
+      let k0 = TIME_KEYS[0], k1 = TIME_KEYS[1];
+      for (let i = 0; i < TIME_KEYS.length - 1; i++) {
+        if (h >= TIME_KEYS[i].t && h <= TIME_KEYS[i + 1].t) { k0 = TIME_KEYS[i]; k1 = TIME_KEYS[i + 1]; break; }
+      }
+      const a = (h - k0.t) / Math.max(0.0001, k1.t - k0.t);
+
+      cTop.setHex(k0.top).lerp(new THREE.Color(k1.top), a);
+      cHor.setHex(k0.hor).lerp(new THREE.Color(k1.hor), a);
+      cSun.setHex(k0.sun).lerp(new THREE.Color(k1.sun), a);
+      cCLit.setHex(k0.cLit).lerp(new THREE.Color(k1.cLit), a);
+      cCShad.setHex(k0.cShad).lerp(new THREE.Color(k1.cShad), a);
+      cODeep.setHex(k0.oDeep).lerp(new THREE.Color(k1.oDeep), a);
+      cOShal.setHex(k0.oShal).lerp(new THREE.Color(k1.oShal), a);
+
+      const angle = ((h - 6.0) / 24.0) * Math.PI * 2;
+      const sunDir = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0.24).normalize();
+
+      sunDisk.position.copy(sunDir).multiplyScalar(2500);
+      moonDisk.position.copy(sunDir).multiplyScalar(-2500);
+      sunDisk.visible = sunDir.y > -0.15;
+      moonDisk.visible = sunDir.y < 0.15;
+
+      skyUniforms.uSunDir.value.copy(sunDir);
+      skyUniforms.uTopColor.value.copy(cTop);
+      skyUniforms.uHorizonColor.value.copy(cHor);
+      skyUniforms.uSunColor.value.copy(cSun);
+      starMat.opacity = THREE.MathUtils.lerp(k0.star, k1.star, a);
+      scene.fog.color.copy(cHor);
+
+      worldLight.uSunDir.value.copy(sunDir);
+      worldLight.uSunColor.value.copy(cSun);
+      worldLight.uSkyTop.value.copy(cTop);
+      worldLight.uHorizonColor.value.copy(cHor);
+      worldLight.uLightInt.value = THREE.MathUtils.lerp(k0.lInt, k1.lInt, a);
+      worldLight.uAmbientInt.value = THREE.MathUtils.lerp(k0.aInt, k1.aInt, a);
+
+      oceanUniforms.uSunDir.value.copy(sunDir);
+      oceanUniforms.uSunColor.value.copy(cSun);
+      oceanUniforms.uDeepColor.value.copy(cODeep);
+      oceanUniforms.uShallowColor.value.copy(cOShal);
+      oceanUniforms.uHorizonColor.value.copy(cHor);
+
+      cloudShared.uLitColor.value.copy(cCLit);
+      cloudShared.uShadowColor.value.copy(cCShad);
+      cloudShared.uSunColor.value.copy(cSun);
+      cloudShared.uFogColor.value.copy(cHor);
+      cloudShared.uSunDir.value.copy(sunDir);
+
+      const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+      document.getElementById('time-badge').textContent =
+        `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 12. MODES (Walk 170 cm / Fast Fly 30 m/s / Orbit) & CONTROLS
+    // =========================================================================
+    function setMode(mode) {
+      const prevMode = state.mode;
+      state.mode = mode;
+      const isOrbit = mode === 'orbit';
+      const isFly = mode === 'fly';
+      controls.enabled = isOrbit;
+
+      document.getElementById('btn-mode-walk').classList.toggle('active', mode === 'walk');
+      document.getElementById('btn-mode-fly').classList.toggle('sky-active', isFly);
+      document.getElementById('btn-mode-orbit').classList.toggle('active', isOrbit);
+
+      document.getElementById('joystick-zone').classList.toggle('hidden', isOrbit);
+      document.getElementById('fly-alt-zone').classList.toggle('hidden', !isFly);
+      document.getElementById('joystick-label').textContent = isFly ? 'บินเร็ว' : 'เดิน';
+
+      if (mode === 'walk') {
+        // ดึงกลับเข้ามาในเขตที่เดินได้ถ้าเพิ่งบินออกนอกเขต
+        state.fpPos.x = Math.max(-250, Math.min(250, state.fpPos.x));
+        const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.5;
+        state.fpPos.z = Math.max(-160, Math.min(maxWalkZ, state.fpPos.z));
+        state.fpPos.y = getGroundY(state.fpPos.x, state.fpPos.z) + EYE_HEIGHT;
+        camera.position.copy(state.fpPos);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.set(state.fpPitch, state.fpYaw, 0);
+      } else if (isFly) {
+        if (prevMode === 'orbit') {
+          state.fpPos.copy(camera.position);
+          state.fpPos.y = Math.max(getGroundY(state.fpPos.x, state.fpPos.z) + 1.5, state.fpPos.y);
+          camera.rotation.order = 'YXZ';
+          state.fpYaw = camera.rotation.y;
+          state.fpPitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.02, camera.rotation.x));
+          state.targetYaw = state.fpYaw;
+          state.targetPitch = state.fpPitch;
+        } else if (state.fpPos.y < getGroundY(state.fpPos.x, state.fpPos.z) + 6) {
+          state.fpPos.y = getGroundY(state.fpPos.x, state.fpPos.z) + 18;
+        }
+        camera.position.copy(state.fpPos);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.set(state.fpPitch, state.fpYaw, 0);
+      } else {
+        camera.position.set(220, 190, 420);
+        controls.target.set(0, 12, -30);
+        controls.update();
+      }
+    }
+
+    // Drag to look around in Walk / Fly modes
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (state.mode === 'orbit' || state.lookPointerId !== null) return;
+      state.lookPointerId = e.pointerId;
+      state.lookLast = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (state.mode === 'orbit' || e.pointerId !== state.lookPointerId) return;
+      const dx = e.clientX - state.lookLast.x;
+      const dy = e.clientY - state.lookLast.y;
+      state.lookLast = { x: e.clientX, y: e.clientY };
+
+      state.targetYaw -= dx * 0.0052;
+      state.targetPitch = Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.02, state.targetPitch - dy * 0.0046));
+    });
+
+    function releaseLook(e) {
+      if (e.pointerId === state.lookPointerId) state.lookPointerId = null;
+    }
+    renderer.domElement.addEventListener('pointerup', releaseLook);
+    renderer.domElement.addEventListener('pointercancel', releaseLook);
+
+    // Virtual Joystick
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    const maxJoy = 34;
+
+    function moveJoy(cx, cy) {
+      const r = joyZone.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2);
+      let dy = cy - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxJoy) { dx = (dx / dist) * maxJoy; dy = (dy / dist) * maxJoy; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      state.joyVec.x = dx / maxJoy;
+      state.joyVec.y = dy / maxJoy;
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      joyZone.setPointerCapture(e.pointerId);
+      state.joyPointerId = e.pointerId;
+      moveJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== state.joyPointerId) return;
+      e.stopPropagation();
+      moveJoy(e.clientX, e.clientY);
+    });
+    function endJoy(e) {
+      if (e.pointerId !== state.joyPointerId) return;
+      state.joyPointerId = null;
+      state.joyVec.x = 0; state.joyVec.y = 0;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    }
+    joyZone.addEventListener('pointerup', endJoy);
+    joyZone.addEventListener('pointercancel', endJoy);
+
+    // Touch buttons for Fly Up / Down
+    function bindHoldButton(el, dir) {
+      const start = (e) => { e.stopPropagation(); state.flyVertInput = dir; };
+      const stop = (e) => { e.stopPropagation(); if (state.flyVertInput === dir) state.flyVertInput = 0; };
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointerup', stop);
+      el.addEventListener('pointercancel', stop);
+      el.addEventListener('pointerleave', stop);
+    }
+    bindHoldButton(document.getElementById('btn-fly-up'), 1);
+    bindHoldButton(document.getElementById('btn-fly-down'), -1);
+
+    window.addEventListener('keydown', (e) => {
+      state.keys[e.code] = true;
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+    });
+    window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+    // =========================================================================
+    // 13. HUD BUTTON BINDINGS & STATUS READOUT
+    // =========================================================================
+    document.getElementById('btn-mode-walk').addEventListener('click', () => setMode('walk'));
+    document.getElementById('btn-mode-fly').addEventListener('click', () => setMode('fly'));
+    document.getElementById('btn-mode-orbit').addEventListener('click', () => setMode('orbit'));
+
+    // หมุนทิศทางสั้นสุดเมื่อกดปุ่ม ภูเขา / ทะเล / ท้องฟ้า
+    function shortestYawTarget(desiredYaw) {
+      let diff = ((desiredYaw - state.targetYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return state.targetYaw + diff;
+    }
+
+    document.querySelectorAll('.look-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.mode === 'orbit') setMode('walk');
+        const dir = btn.dataset.look;
+        if (dir === 'north') { state.targetYaw = shortestYawTarget(0); state.targetPitch = 0.07; }
+        if (dir === 'south') { state.targetYaw = shortestYawTarget(Math.PI); state.targetPitch = -0.02; }
+        if (dir === 'sky')   { state.targetPitch = Math.PI / 2 - 0.14; }
+      });
+    });
+
+    const slider = document.getElementById('time-slider');
+    slider.addEventListener('input', (e) => {
+      state.timeOfDay = parseFloat(e.target.value);
+      applyTime(state.timeOfDay);
+    });
+
+    document.querySelectorAll('.time-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.timeOfDay = parseFloat(btn.dataset.time);
+        slider.value = state.timeOfDay;
+        applyTime(state.timeOfDay);
+      });
+    });
+
+    document.getElementById('btn-play-time').addEventListener('click', () => {
+      state.autoTime = !state.autoTime;
+      document.getElementById('play-icon').textContent = state.autoTime ? '⏸' : '▶';
+    });
+
+    document.getElementById('btn-toggle-grid-rai').addEventListener('click', (e) => {
+      state.showGridRai = !state.showGridRai;
+      gridRaiGroup.visible = state.showGridRai;
+      e.currentTarget.classList.toggle('emerald-active', state.showGridRai);
+    });
+
+    document.getElementById('btn-toggle-grid-home').addEventListener('click', (e) => {
+      state.showGridHome = !state.showGridHome;
+      gridHomeGroup.visible = state.showGridHome;
+      e.currentTarget.classList.toggle('accent-active', state.showGridHome);
+    });
+
+    document.getElementById('btn-hide-ui').addEventListener('click', () => {
+      document.getElementById('hud-wrapper').classList.add('hidden');
+      document.getElementById('btn-show-ui').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-show-ui').addEventListener('click', () => {
+      document.getElementById('hud-wrapper').classList.remove('hidden');
+      document.getElementById('btn-show-ui').classList.add('hidden');
+    });
+
+    function updateStatusHUD() {
+      let yawDeg = ((camera.rotation.y * 180) / Math.PI) % 360;
+      if (yawDeg < 0) yawDeg += 360;
+      let dirText = 'เหนือ: ภูเขา 3 ชั้น';
+      if (yawDeg >= 315 || yawDeg < 45) dirText = 'เหนือ: ภูเขา 3 ชั้น';
+      else if (yawDeg >= 45 && yawDeg < 135) dirText = 'ตะวันตก: ทุ่งราบ';
+      else if (yawDeg >= 135 && yawDeg < 225) dirText = 'ใต้: หาดทราย & ทะเล';
+      else dirText = 'ตะวันออก: ทุ่งราบ';
+      document.getElementById('compass-label').textContent = dirText;
+
+      const x = camera.position.x, z = camera.position.z;
+      const shoreZ = getShorelineZ(x);
+      let zone = 'ทุ่งราบด้านข้าง';
+      if (Math.abs(x) <= 20 && Math.abs(z) <= 12.5) zone = 'โซนบ้าน (1,000 ตร.ม.)';
+      else if (Math.abs(x) <= 250 && z >= -160 && z <= 160) zone = 'ที่ราบ 100 ไร่';
+      else if (z > 160 && z <= shoreZ) zone = 'ชายหาดทราย';
+      else if (z > shoreZ) zone = 'เหนือทะเล';
+      else if (z < -160) zone = 'แนวเขาด้านเหนือ';
+      document.getElementById('zone-badge').textContent = `โซน: ${zone}`;
+
+      if (state.mode === 'walk') {
+        document.getElementById('eye-badge').textContent = '• สายตา 1.70 ม.';
+      } else if (state.mode === 'fly') {
+        const alt = Math.max(0, camera.position.y - Math.max(getGroundY(x, z), SEA_LEVEL)).toFixed(0);
+        document.getElementById('eye-badge').textContent = `• บิน 30 ม./วิ • สูง ${alt} ม.`;
+      } else {
+        document.getElementById('eye-badge').textContent = '• มุมสูง';
+      }
+    }
+
+    // =========================================================================
+    // 14. MAIN ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      if (state.autoTime) {
+        state.timeOfDay = (state.timeOfDay + dt * state.timeSpeed) % 24;
+        slider.value = state.timeOfDay;
+        applyTime(state.timeOfDay);
+      }
+
+      skyUniforms.uTime.value = elapsed;
+      worldLight.uTime.value = elapsed;
+      oceanUniforms.uTime.value = elapsed;
+      if (waterNormalLoaded && oceanUniforms.uHasNormalMap.value < 1.0) {
+        oceanUniforms.uHasNormalMap.value = 1.0;
+      }
+      if (foamLoaded && oceanUniforms.uHasFoamMap.value < 1.0) {
+        oceanUniforms.uHasFoamMap.value = 1.0;
+      }
+
+      for (const cb of cloudBanks) {
+        cb.mesh.position.x += cb.speed * dt;
+        if (cb.mesh.position.x > 2000) cb.mesh.position.x = -2000;
+        if (cb.mesh.position.x < -2000) cb.mesh.position.x = 2000;
+        if (!cb.overhead) cb.mesh.lookAt(0, cb.baseY, 0);
+      }
+
+      if (state.mode === 'walk' || state.mode === 'fly') {
+        const lerpF = 1 - Math.exp(-10 * dt);
+        state.fpYaw += (state.targetYaw - state.fpYaw) * lerpF;
+        state.fpPitch += (state.targetPitch - state.fpPitch) * lerpF;
+
+        let moveX = state.joyVec.x;
+        let moveZ = state.joyVec.y;
+        if (state.keys['KeyW'] || state.keys['ArrowUp'])    moveZ -= 1;
+        if (state.keys['KeyS'] || state.keys['ArrowDown'])  moveZ += 1;
+        if (state.keys['KeyA'] || state.keys['ArrowLeft'])  moveX -= 1;
+        if (state.keys['KeyD'] || state.keys['ArrowRight']) moveX += 1;
+
+        const speed = state.mode === 'fly' ? FLY_SPEED : WALK_SPEED;
+        const mag = Math.hypot(moveX, moveZ);
+        if (mag > 0.08) {
+          const nx = moveX / Math.max(1, mag);
+          const nz = moveZ / Math.max(1, mag);
+          const sinY = Math.sin(state.fpYaw);
+          const cosY = Math.cos(state.fpYaw);
+          state.fpPos.x += (nx * cosY + nz * sinY) * speed * dt;
+          state.fpPos.z += (-nx * sinY + nz * cosY) * speed * dt;
+        }
+
+        if (state.mode === 'walk') {
+          // ปลดล็อกเดินได้ทั่วทั้ง 100 ไร่ (500×320 ม.) และลงหาดทรายถึงขอบน้ำโค้ง
+          state.fpPos.x = Math.max(-250, Math.min(250, state.fpPos.x));
+          const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.5;
+          state.fpPos.z = Math.max(-160, Math.min(maxWalkZ, state.fpPos.z));
+          state.fpPos.y = getGroundY(state.fpPos.x, state.fpPos.z) + EYE_HEIGHT;
+        } else {
+          let moveY = state.flyVertInput;
+          if (state.keys['Space'] || state.keys['KeyE']) moveY += 1;
+          if (state.keys['ShiftLeft'] || state.keys['ShiftRight'] || state.keys['KeyQ']) moveY -= 1;
+          state.fpPos.y += moveY * FLY_VERT_SPEED * dt;
+
+          state.fpPos.x = Math.max(-900, Math.min(900, state.fpPos.x));
+          state.fpPos.z = Math.max(-720, Math.min(620, state.fpPos.z));
+          const minY = Math.max(getGroundY(state.fpPos.x, state.fpPos.z) + 1.2, SEA_LEVEL + 0.9);
+          state.fpPos.y = Math.max(minY, Math.min(260, state.fpPos.y));
+        }
+
+        camera.position.copy(state.fpPos);
+        camera.rotation.set(state.fpPitch, state.fpYaw, 0);
+      } else {
+        controls.update();
+        const minCamY = Math.max(getGroundY(camera.position.x, camera.position.z), SEA_LEVEL) + 1.5;
+        if (camera.position.y < minCamY) camera.position.y = minCamY;
+      }
+
+      updateStatusHUD();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function () {
+      applyTime(state.timeOfDay);
+      setMode('walk');
+      animate();
+    };
+  </script>
+</body>
+</html>
