@@ -55,23 +55,32 @@
     }
 
     .glass {
-      background: rgba(15, 23, 42, 0.48);
+      background: rgba(15, 23, 42, 0.58);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.26);
+      color: #ffffff;
+    }
+
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
       color: #ffffff;
     }
 
     .pill-btn {
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       color: #f8fafc;
       transition: all 0.16s ease;
     }
 
     .pill-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.28);
     }
 
     .pill-btn:active {
@@ -87,23 +96,30 @@
     }
 
     .pill-btn.accent-active {
-      background: rgba(251, 191, 36, 0.92);
+      background: rgba(251, 191, 36, 0.94);
       border-color: rgba(254, 240, 138, 0.95);
       color: #0f172a;
       font-weight: 600;
     }
 
     .pill-btn.emerald-active {
-      background: rgba(52, 211, 153, 0.90);
+      background: rgba(52, 211, 153, 0.92);
       border-color: rgba(167, 243, 208, 0.95);
       color: #06281e;
       font-weight: 600;
     }
 
     .pill-btn.sky-active {
-      background: rgba(56, 189, 248, 0.92);
+      background: rgba(56, 189, 248, 0.94);
       border-color: rgba(186, 230, 253, 0.95);
       color: #082f49;
+      font-weight: 600;
+    }
+
+    .pill-btn.indigo-active {
+      background: rgba(129, 140, 248, 0.94);
+      border-color: rgba(199, 210, 254, 0.95);
+      color: #1e1b4b;
       font-weight: 600;
     }
 
@@ -151,21 +167,25 @@
   <div id="hud-wrapper" class="transition-opacity duration-200">
 
     <!-- TOP-LEFT: Compass, Zone & Scale Pill -->
-    <div class="fixed top-3 left-3 z-30 glass rounded-2xl px-3.5 py-2 flex flex-col gap-0.5 pointer-events-none max-w-[260px]">
+    <div class="fixed top-3 left-3 z-30 glass rounded-2xl px-3.5 py-2 flex flex-col gap-0.5 pointer-events-none max-w-[270px]">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
         <span id="compass-label" class="text-xs sm:text-[13px] font-semibold tracking-tight">เหนือ: ภูเขา 3 ชั้น</span>
       </div>
-      <div class="text-[10.5px] sm:text-[11px] text-white/85 font-light leading-snug">
+      <div class="text-[10.5px] sm:text-[11px] text-white/90 font-light leading-snug">
         100 ไร่ (500×320 ม.) <span id="eye-badge">• สายตา 1.70 ม.</span>
       </div>
-      <div id="zone-badge" class="text-[10px] text-emerald-200/90 font-normal">
+      <div id="zone-badge" class="text-[10px] text-emerald-200 font-normal">
         โซน: ที่ราบ 100 ไร่
       </div>
     </div>
 
-    <!-- TOP-RIGHT: Dual Grid Toggles & Hide UI -->
-    <div class="fixed top-3 right-3 z-30 flex flex-wrap justify-end items-center gap-1.5 max-w-[52vw] sm:max-w-none">
+    <!-- TOP-RIGHT: Dual Grid, Constellations & Hide UI -->
+    <div class="fixed top-3 right-3 z-30 flex flex-wrap justify-end items-center gap-1.5 max-w-[54vw] sm:max-w-none">
+      <button id="btn-toggle-constellations" class="pill-btn glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs flex items-center gap-1" title="เปิด/ปิดเส้นและชื่อกลุ่มดาว">
+        <span>✨</span>
+        <span>กลุ่มดาว</span>
+      </button>
       <button id="btn-toggle-grid-rai" class="pill-btn emerald-active glass rounded-full px-3 py-1.5 text-[11px] sm:text-xs flex items-center gap-1">
         <span>🗺️</span>
         <span id="grid-rai-text">กริด 100 ไร่</span>
@@ -181,19 +201,19 @@
     </div>
 
     <!-- BOTTOM-LEFT: Virtual Joystick (Walk & Fast Fly modes) -->
-    <div id="joystick-zone" class="fixed bottom-32 sm:bottom-6 left-4 sm:left-5 z-30 w-24 h-24 sm:w-28 sm:h-28 rounded-full glass flex items-center justify-center opacity-85">
-      <div id="joystick-knob" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/85 border border-white shadow-md pointer-events-none"></div>
-      <span id="joystick-label" class="absolute -bottom-5 text-[10px] text-white/80 font-medium drop-shadow pointer-events-none">เดิน</span>
+    <div id="joystick-zone" class="fixed bottom-32 sm:bottom-6 left-4 sm:left-5 z-30 w-24 h-24 sm:w-28 sm:h-28 rounded-full glass-strong flex items-center justify-center">
+      <div id="joystick-knob" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/90 border border-white shadow-md pointer-events-none"></div>
+      <span id="joystick-label" class="absolute -bottom-7 bg-slate-900/75 backdrop-blur-sm border border-white/25 px-2.5 py-0.5 rounded-full text-[10px] text-white font-medium shadow pointer-events-none">เดิน</span>
     </div>
 
     <!-- BOTTOM-RIGHT: Vertical Flight Controls (Fly mode only) -->
     <div id="fly-alt-zone" class="hidden fixed bottom-32 sm:bottom-6 right-4 sm:right-5 z-30 flex flex-col gap-2">
-      <button id="btn-fly-up" class="glass pill-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight">
-        <span class="text-sm">▲</span>
+      <button id="btn-fly-up" class="glass-strong w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight hover:bg-slate-800/85 active:scale-95 transition">
+        <span class="text-sm text-sky-300">▲</span>
         <span>ขึ้น</span>
       </button>
-      <button id="btn-fly-down" class="glass pill-btn w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight">
-        <span class="text-sm">▼</span>
+      <button id="btn-fly-down" class="glass-strong w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-[10px] font-medium leading-tight hover:bg-slate-800/85 active:scale-95 transition">
+        <span class="text-sm text-sky-300">▼</span>
         <span>ลง</span>
       </button>
     </div>
@@ -254,84 +274,90 @@
     // 1. CONSTANTS & STATE (1 unit = 1 meter, Y-up)
     // =========================================================================
     const RAI_W = 500;          // x: [-250, +250]
-    const RAI_D = 320;          // z: [-160, +160] => EXACT 160,000 m² (100 ไร่)
+    const RAI_D = 320;          // z: [-160, +160] => 160,000 m² (100 ไร่)
     const HOME_W = 40;          // x: [-20, +20]
-    const HOME_D = 25;          // z: [-12.5, +12.5] => EXACT 1,000 m²
-    const EYE_HEIGHT = 1.70;    // Strictly 170 cm standing eye level
-    const SEA_LEVEL = -0.35;
-    const WALK_SPEED = 2.4;     // ม./วิ
-    const FLY_SPEED = 30.0;     // ม./วิ (บินสำรวจเร็ว)
+    const HOME_D = 25;          // z: [-12.5, +12.5] => 1,000 m²
+    const EYE_HEIGHT = 1.70;    // 170 cm standing eye level
+
+    // แบบ C: คันดินหญ้าขอบตรง + แยกชั้นทราย 3 ชั้น (แห้งเนียน -> เนินลาด -> เปียกชิดน้ำ)
+    const EMBANK_START = 160.0;
+    const EMBANK_END = 165.0;
+    const EMBANK_FOOT_Y = -1.2;
+    const BERM_BACK_OFF = 14.0;
+    const BERM_FRONT_OFF = 3.5;
+    const BERM_WIDTH = BERM_BACK_OFF - BERM_FRONT_OFF;
+    const BERM_TOP_Y = -1.36;
+    const BERM_FOOT_Y = -1.88;
+    const SEA_LEVEL = -2.0;
+
+    const WALK_SPEED = 2.4;
+    const FLY_SPEED = 30.0;
     const FLY_VERT_SPEED = 18.0;
-    const FOG_DENSITY = 0.00052;
+    const FOG_DENSITY = 0.00050;
+
+    // ละติจูดประเทศไทย (ประมาณ 13.7°N) และค่าอ้างอิงเวลาดาวเดือนธันวาคม
+    const OBSERVER_LAT_DEG = 13.7;
+    const LST_MIDNIGHT_HOURS = 5.8; // ช่วง 22:30–23:45 เห็น Orion, Sirius, Canopus เหนือทะเลทิศใต้
 
     const state = {
-      mode: 'walk',             // 'walk' | 'fly' | 'orbit'
+      mode: 'walk',               // 'walk' | 'fly' | 'orbit'
       showGridRai: true,
       showGridHome: true,
-      timeOfDay: 13.5,          // Default 13:30 bright sunlit midday
+      showConstellations: false,  // เริ่มปิดเพื่อให้ฟ้าใส กดปุ่ม ✨ กลุ่มดาว เพื่อเปิดเส้นและชื่อ
+      timeOfDay: 13.5,
       autoTime: true,
       timeSpeed: 0.14,
 
-      // Start at z = 95 inside the 100-rai field so home plot + 3 mountain bands frame clearly
       fpPos: new THREE.Vector3(0, EYE_HEIGHT, 95),
-      fpYaw: 0,                 // 0 = looking along -Z (North toward 3-layer mountains)
+      fpYaw: 0,
       fpPitch: 0.07,
       targetYaw: 0,
       targetPitch: 0.07,
 
-      // Input state
       keys: {},
       joyVec: { x: 0, y: 0 },
-      flyVertInput: 0,          // -1 down, 0 neutral, +1 up
+      flyVertInput: 0,
       joyPointerId: null,
       lookPointerId: null,
       lookLast: { x: 0, y: 0 }
     };
 
     // =========================================================================
-    // 2. SHARED COASTLINE, NOISE & TERRAIN HEIGHT FUNCTIONS (1:1 JS & GLSL)
+    // 2. SHARED COASTLINE & 3-LAYER SAND HEIGHT FUNCTION (1:1 JS & GLSL)
     // =========================================================================
-    function hash2(x, y) {
-      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-      return s - Math.floor(s);
-    }
-
-    function valueNoise(x, y) {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = hash2(ix, iy), b = hash2(ix + 1, iy);
-      const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
-      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-    }
-
-    function smoothstep(edge0, edge1, x) {
-      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-      return t * t * (3 - 2 * t);
-    }
-
-    // แนวชายฝั่งอ่าว/คลื่น: กว้างจากขอบหญ้า (z = 160) ราว 49–71 ม. (เฉลี่ย ~60 ม.)
     function getShorelineZ(x) {
-      return 220.0
+      return 225.0
         + Math.sin(x * 0.012 + 0.5) * 6.2
         + Math.sin(x * 0.027 - 1.2) * 3.1
         + Math.cos(x * 0.0058 + 1.9) * 1.8;
     }
 
-    // พื้นที่ราบ 100 ไร่ + ทุ่งข้างเคียง + หาดทรายลาดลงทะเล (ตรงกับ Shader 1:1)
     function getGroundY(x, z) {
-      if (z <= 160.0) {
-        return 0.0;
+      if (z <= EMBANK_START) return 0.0;
+      if (z <= EMBANK_END) {
+        const t = (z - EMBANK_START) / (EMBANK_END - EMBANK_START);
+        const s = t * t * (3.0 - 2.0 * t);
+        return EMBANK_FOOT_Y * s;
       }
       const shoreZ = getShorelineZ(x);
-      if (z <= shoreZ) {
-        const bw = Math.max(1.0, shoreZ - 160.0);
-        const t = (z - 160.0) / bw;
-        return -0.35 * (0.35 * t + 0.65 * t * t);
-      } else {
-        const t = smoothstep(shoreZ, shoreZ + 95.0, z);
-        return -0.35 - 5.2 * t;
+      const bermStartZ = shoreZ - BERM_BACK_OFF;
+      const bermEndZ = shoreZ - BERM_FRONT_OFF;
+
+      if (z <= bermStartZ) {
+        const t1 = (z - EMBANK_END) / Math.max(1.0, bermStartZ - EMBANK_END);
+        return EMBANK_FOOT_Y + (BERM_TOP_Y - EMBANK_FOOT_Y) * t1;
       }
+      if (z <= bermEndZ) {
+        const t2 = (z - bermStartZ) / BERM_WIDTH;
+        const s2 = t2 * t2 * (3.0 - 2.0 * t2);
+        return BERM_TOP_Y + (BERM_FOOT_Y - BERM_TOP_Y) * s2;
+      }
+      if (z <= shoreZ) {
+        const t3 = (z - bermEndZ) / BERM_FRONT_OFF;
+        return BERM_FOOT_Y + (SEA_LEVEL - BERM_FOOT_Y) * t3;
+      }
+      const d = z - shoreZ;
+      return SEA_LEVEL - (0.14 * d) / (1.0 + d * 0.016);
     }
 
     // =========================================================================
@@ -339,7 +365,7 @@
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xaad8ff, FOG_DENSITY);
+    scene.fog = new THREE.FogExp2(0xbce0ff, FOG_DENSITY);
 
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.12, 5200);
     camera.rotation.order = 'YXZ';
@@ -353,10 +379,11 @@
       throw err;
     }
 
+    const dpr = Math.min(window.devicePixelRatio, 2);
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.00;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
@@ -364,85 +391,18 @@
     controls.enabled = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI / 2 - 0.03; // ล็อกห้ามมองทะลุใต้พื้น
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.minDistance = 8;
-    controls.maxDistance = 720;                  // ซูมออกเห็นครบทั้ง 100 ไร่ + เขา 3 ชั้น + ทะเล
+    controls.maxDistance = 720;
     controls.target.set(0, 12, -30);
 
     // =========================================================================
-    // 4. EXTERNAL TEXTURES (Grass, Sand, Water Normal, Foam) + CUMULUS CLOUDS
+    // 4. EXTERNAL TEXTURES (Grass, Sand, Water, Foam, Cloud, Moon, Milky Way)
     // =========================================================================
-    function fbmCPU(x, y, octaves = 4) {
-      let val = 0, amp = 0.5, freq = 1.0;
-      for (let i = 0; i < octaves; i++) {
-        val += amp * valueNoise(x * freq, y * freq);
-        freq *= 2.02;
-        amp *= 0.5;
-      }
-      return val;
-    }
-
-    function createCumulusTexture(seed = 1) {
-      const size = 512;
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const img = ctx.createImageData(size, size);
-      const data = img.data;
-
-      const lobes = [
-        { x: 0.50 + (hash2(seed, 1.1) - 0.5) * 0.10, y: 0.27, r: 0.21 },
-        { x: 0.34, y: 0.43, r: 0.19 },
-        { x: 0.66, y: 0.45, r: 0.19 },
-        { x: 0.21, y: 0.63, r: 0.17 },
-        { x: 0.79, y: 0.63, r: 0.17 },
-        { x: 0.42, y: 0.58, r: 0.22 },
-        { x: 0.58, y: 0.59, r: 0.21 }
-      ];
-      for (let i = 0; i < 10; i++) {
-        lobes.push({
-          x: 0.26 + hash2(seed + i, 5.2) * 0.48,
-          y: 0.34 + hash2(seed + i, 8.7) * 0.34,
-          r: 0.12 + hash2(seed + i, 12.1) * 0.11
-        });
-      }
-
-      for (let py = 0; py < size; py++) {
-        const ny = py / size;
-        const flatBase = smoothstep(0.80, 0.60, ny);
-        for (let px = 0; px < size; px++) {
-          const nx = px / size;
-          let d = 0;
-          for (let k = 0; k < lobes.length; k++) {
-            const lb = lobes[k];
-            const dist = Math.hypot((nx - lb.x) * 0.9, (ny - lb.y) * 1.05);
-            d = Math.max(d, Math.max(0, 1.0 - dist / lb.r));
-          }
-          const n = fbmCPU(nx * 10.5 + seed * 4.3, ny * 10.5 + seed * 2.1, 4);
-          const density = (d + (n - 0.48) * 0.42) * flatBase;
-          const alpha = Math.max(0, Math.min(1, (density - 0.16) / 0.32));
-
-          const topLit = Math.max(0, Math.min(1, 1.18 - ny * 1.05 + (n - 0.45) * 0.35));
-          const core = Math.max(0, Math.min(1, density * 1.25));
-
-          const idx = (py * size + px) * 4;
-          data[idx]     = Math.floor(topLit * 255);
-          data[idx + 1] = Math.floor(core * 255);
-          data[idx + 2] = Math.floor(n * 255);
-          data[idx + 3] = Math.floor(alpha * alpha * (3 - 2 * alpha) * 255);
-        }
-      }
-
-      ctx.putImageData(img, 0, 0);
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.needsUpdate = true;
-      return tex;
-    }
-
     const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const texLoader = new THREE.TextureLoader();
 
-    // ไม่เปิด SRGBColorSpace เพื่อไม่ให้สีหญ้าเข้มกว่าต้นฉบับใน ShaderMaterial
+    // ไม่เปิด SRGBColorSpace สำหรับเท็กซ์เจอร์ที่อ่านตรงใน Custom Shader เพื่อคุมสีตรงตามต้นฉบับ
     const grassTex = texLoader.load(
       './textures/grass/thick-green-moss-2k.jpg',
       () => console.log('โหลดรูปหญ้าสำเร็จ!'),
@@ -487,15 +447,72 @@
     foamTex.wrapS = foamTex.wrapT = THREE.RepeatWrapping;
     foamTex.anisotropy = maxAniso;
 
+    let cloudLoaded = false;
+    const cloudNoiseTex = texLoader.load(
+      './textures/cloud/cloud-noise.png',
+      () => {
+        cloudLoaded = true;
+        console.log('โหลดไฟล์เมฆสำเร็จ!');
+      },
+      undefined,
+      (err) => console.error('โหลดไฟล์เมฆไม่สำเร็จ (จะใช้เมฆสำรองชั่วคราว) เช็ก ./textures/cloud/cloud-noise.png:', err)
+    );
+    cloudNoiseTex.wrapS = cloudNoiseTex.wrapT = THREE.RepeatWrapping;
+    cloudNoiseTex.anisotropy = maxAniso;
+
+    // ไฟล์ดวงจันทร์ 2K (NASA CGI Moon Kit: moon-2k.jpg)
+    let moonLoaded = false;
+    const moonTex = texLoader.load(
+      './textures/sky/moon-2k.jpg',
+      () => {
+        moonLoaded = true;
+        console.log('โหลดรูปดวงจันทร์สำเร็จ!');
+      },
+      undefined,
+      (err) => console.error('โหลดรูปดวงจันทร์ไม่สำเร็จ เช็ก ./textures/sky/moon-2k.jpg:', err)
+    );
+    moonTex.wrapS = THREE.RepeatWrapping;
+    moonTex.wrapT = THREE.ClampToEdgeWrapping;
+    moonTex.anisotropy = maxAniso;
+
+    // ไฟล์ทางช้างเผือก 2K (ปิด mipmap กันรอยต่อแนวเส้น atan(±π) ใน Shader)
+    let milkyWayLoaded = false;
+    const milkyWayTex = texLoader.load(
+      './textures/sky/stars-milkyway-2k.jpg',
+      () => {
+        milkyWayLoaded = true;
+        console.log('โหลดรูปดาวและทางช้างเผือกสำเร็จ!');
+      },
+      undefined,
+      (err) => console.error('โหลดรูปทางช้างเผือกไม่สำเร็จ เช็กชื่อหรือนามสกุล ./textures/sky/stars-milkyway-2k.jpg:', err)
+    );
+    milkyWayTex.wrapS = THREE.RepeatWrapping;
+    milkyWayTex.wrapT = THREE.ClampToEdgeWrapping;
+    milkyWayTex.generateMipmaps = false;
+    milkyWayTex.minFilter = THREE.LinearFilter;
+    milkyWayTex.magFilter = THREE.LinearFilter;
+
     // =========================================================================
-    // 5. CUSTOM GLSL SKY DOME + SUN + MOON + TWINKLING STARS
+    // 5. CUSTOM GLSL SKY DOME (Sun Behind Clouds + God Rays + Milky Way)
+    //    เน้นแสงธรรมชาติล้วน ไม่ใส่ Lens Flare / Starburst หน้ากล้อง
     // =========================================================================
     const skyUniforms = {
-      uSunDir:      { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
-      uTopColor:    { value: new THREE.Color(0x145ec7) },
-      uHorizonColor:{ value: new THREE.Color(0x9bd4ff) },
-      uSunColor:    { value: new THREE.Color(0xfff9e6) },
-      uTime:        { value: 0.0 }
+      uSunDir:         { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
+      uMoonDir:        { value: new THREE.Vector3(0, -0.8, -0.24).normalize() },
+      uTopColor:       { value: new THREE.Color(0x246cc4) },
+      uHorizonColor:   { value: new THREE.Color(0xbce0ff) },
+      uSunColor:       { value: new THREE.Color(0xfff6e3) },
+      uMoonColor:      { value: new THREE.Color(0xfff1d6) },
+      uTime:           { value: 0.0 },
+      uStarVis:        { value: 0.0 },
+      uWorldToEq:      { value: new THREE.Matrix3() },
+      uCloudTex:       { value: cloudNoiseTex },
+      uHasCloudTex:    { value: 0.0 },
+      uMilkyWayTex:    { value: milkyWayTex },
+      uHasMilkyWayTex: { value: 0.0 },
+      uCloudLow:       { value: 0.21 },
+      uCloudHigh:      { value: 0.56 },
+      uCloudAlphaMax:  { value: 0.95 }
     };
 
     const skyMat = new THREE.ShaderMaterial({
@@ -503,114 +520,926 @@
       side: THREE.BackSide,
       depthWrite: false,
       vertexShader: `
-        varying vec3 vWorldDir;
+        varying vec3 vLocalDir;
         void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldDir = normalize(wp.xyz);
-          gl_Position = projectionMatrix * viewMatrix * wp;
+          vLocalDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
       `,
       fragmentShader: `
         uniform vec3 uSunDir;
+        uniform vec3 uMoonDir;
         uniform vec3 uTopColor;
         uniform vec3 uHorizonColor;
         uniform vec3 uSunColor;
+        uniform vec3 uMoonColor;
         uniform float uTime;
-        varying vec3 vWorldDir;
+        uniform float uStarVis;
+        uniform mat3 uWorldToEq;
+        uniform sampler2D uCloudTex;
+        uniform float uHasCloudTex;
+        uniform sampler2D uMilkyWayTex;
+        uniform float uHasMilkyWayTex;
+        uniform float uCloudLow;
+        uniform float uCloudHigh;
+        uniform float uCloudAlphaMax;
+        varying vec3 vLocalDir;
 
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) {
-          vec2 i = floor(p), f = fract(p);
+        const float CLOUD_PI = 3.14159265359;
+
+        float hashC(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noiseC(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
           vec2 u = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+          return mix(
+            mix(hashC(i), hashC(i + vec2(1.0, 0.0)), u.x),
+            mix(hashC(i + vec2(0.0, 1.0)), hashC(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float fbmC(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 4; i++) {
+            v += a * noiseC(p);
+            p = m * p * 2.02;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        // 4-tap half-offset cosine blend เพื่อซ่อนรอยต่อขอบ cloud-noise.png
+        float sampleCloud(vec2 uv) {
+          if (uHasCloudTex < 0.5) {
+            return clamp(fbmC(uv * 3.8) * 1.15 - 0.12, 0.0, 1.0);
+          }
+          vec2 f = fract(uv);
+          float ax = 0.5 - 0.5 * cos(f.x * 2.0 * CLOUD_PI);
+          float ay = 0.5 - 0.5 * cos(f.y * 2.0 * CLOUD_PI);
+
+          float w00 = ax * ay;
+          float w10 = (1.0 - ax) * ay;
+          float w01 = ax * (1.0 - ay);
+          float w11 = (1.0 - ax) * (1.0 - ay);
+
+          float s00 = texture2D(uCloudTex, uv).r;
+          float s10 = texture2D(uCloudTex, uv + vec2(0.5, 0.0)).r;
+          float s01 = texture2D(uCloudTex, uv + vec2(0.0, 0.5)).r;
+          float s11 = texture2D(uCloudTex, uv + vec2(0.5, 0.5)).r;
+
+          float blended = s00 * w00 + s10 * w10 + s01 * w01 + s11 * w11;
+          float sumW2 = w00 * w00 + w10 * w10 + w01 * w01 + w11 * w11;
+          float meanEst = 0.34;
+          return clamp(meanEst + (blended - meanEst) / pow(max(sumW2, 0.25), 0.34), 0.0, 1.0);
+        }
+
+        // Fast 2-tap sampling สำหรับลูป God Rays (รันลื่นบนแท็บเล็ต)
+        float sampleCloudFast(vec2 uv, mat2 rotC) {
+          vec2 u1 = uv * 0.20 + vec2(uTime * 0.006, uTime * 0.0025);
+          vec2 u2 = (rotC * uv) * 0.34 - vec2(uTime * 0.004, -uTime * 0.005);
+          if (uHasCloudTex < 0.5) {
+            return clamp(noiseC(u1 * 4.2) * 0.65 + noiseC(u2 * 4.2) * 0.35, 0.0, 1.0);
+          }
+          return texture2D(uCloudTex, u1).r * 0.64 + texture2D(uCloudTex, u2).r * 0.36;
         }
 
         void main() {
-          vec3 dir = normalize(vWorldDir);
+          vec3 dir = normalize(vLocalDir);
           float h = clamp(dir.y, 0.0, 1.0);
           vec3 sDir = normalize(uSunDir);
-
-          vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.55));
+          vec3 mDir = normalize(uMoonDir);
 
           float sDot = max(dot(dir, sDir), 0.0);
-          float dayVis = smoothstep(-0.18, 0.14, sDir.y);
-          col += uSunColor * (pow(sDot, 6.0) * 0.35 + pow(sDot, 72.0) * 0.65) * dayVis;
+          float mDot = max(dot(dir, mDir), 0.0);
+          float dayVis = smoothstep(-0.14, 0.12, sDir.y);
+          float moonVis = smoothstep(-0.08, 0.12, mDir.y) * (1.0 - smoothstep(-0.04, 0.25, sDir.y));
+          float sunsetWarm = (1.0 - smoothstep(0.02, 0.42, abs(sDir.y))) * smoothstep(-0.16, 0.02, sDir.y);
 
-          if (dir.y > 0.04) {
-            vec2 uv = dir.xz / (dir.y + 0.22);
-            float n = noise(uv * 2.2 + vec2(uTime * 0.006, 0.0)) * 0.6
-                    + noise(uv * 4.8 - vec2(0.0, uTime * 0.004)) * 0.4;
-            float cirrus = smoothstep(0.56, 0.88, n) * smoothstep(0.04, 0.32, dir.y) * 0.24;
-            vec3 cirrusCol = mix(uHorizonColor * 1.15, vec3(1.0, 0.99, 0.96), 0.55 * dayVis);
-            col = mix(col, cirrusCol, cirrus);
+          // 1. ไล่เฉดท้องฟ้า (ไม่ดำสนิทตอนกลางคืน)
+          vec3 col = mix(uHorizonColor, uTopColor, pow(max(h, 0.0), 0.52));
+
+          // 2. ทางช้างเผือก 2K (อยู่หลังเมฆและหมุนตรงกับกลุ่มดาวจริง)
+          if (uStarVis > 0.005 && dir.y > -0.02 && uHasMilkyWayTex > 0.5) {
+            vec3 eqDir = normalize(uWorldToEq * dir);
+            float mwLon = atan(eqDir.x, eqDir.z);
+            float mwLat = asin(clamp(eqDir.y, -1.0, 1.0));
+            vec2 mwUV = vec2(mwLon / (2.0 * CLOUD_PI) + 0.5, mwLat / CLOUD_PI + 0.5);
+
+            vec3 mwRaw = texture2D(uMilkyWayTex, mwUV).rgb;
+            vec3 mwSoft = pow(max(mwRaw, vec3(0.0)), vec3(1.22)) * vec3(0.82, 0.90, 1.18);
+            float mwHorFade = smoothstep(-0.01, 0.24, dir.y);
+            float mwMoonDim = 1.0 - smoothstep(0.90, 0.996, mDot) * 0.72 * moonVis;
+            col += mwSoft * uStarVis * mwHorFade * mwMoonDim * 0.68;
+          }
+
+          // 3. แสงฟุ้งบรรยากาศรอบดวงจันทร์บนโดมท้องฟ้า
+          if (moonVis > 0.005) {
+            float mGlowWide = pow(max(mDot, 0.0), 7.5) * 0.14;
+            float mGlowCore = pow(max(mDot, 0.0), 36.0) * 0.20;
+            col += mix(uMoonColor, vec3(0.68, 0.78, 0.95), 0.38) * (mGlowWide + mGlowCore) * moonVis * smoothstep(-0.06, 0.18, dir.y);
+          }
+
+          // 4. แสงฟุ้งรอบดวงอาทิตย์ (Mie Scattering) สมดุลไม่ขาวโพลน + ตัวดวงอาทิตย์วาดก่อนเมฆ
+          float mieWide = pow(max(sDot, 0.0), 5.5) * mix(0.14, 0.32, sunsetWarm);
+          float mieMid  = pow(max(sDot, 0.0), 26.0) * mix(0.20, 0.38, sunsetWarm);
+          float mieCore = pow(max(sDot, 0.0), 220.0) * mix(0.58, 0.80, sunsetWarm);
+          col += uSunColor * (mieWide + mieMid + mieCore) * dayVis * smoothstep(-0.04, 0.06, dir.y);
+
+          // ตัวดวงอาทิตย์ขอบนุ่มเปลี่ยนสีตามเวลา และมุดหลังก้อนเมฆได้จริง
+          float sunCosEdge = mix(0.99962, 0.99944, sunsetWarm);
+          float sunDisc = smoothstep(sunCosEdge - 0.00020, sunCosEdge + 0.00009, sDot);
+          float limbT = clamp((sDot - sunCosEdge) / max(1.0 - sunCosEdge, 0.0001), 0.0, 1.0);
+          vec3 sunInner = mix(vec3(1.0, 0.995, 0.96), uSunColor * 1.12, sunsetWarm * 0.55);
+          vec3 sunDiscCol = mix(uSunColor * 1.06, sunInner, pow(max(limbT, 0.0), 0.55));
+          float sunHorVis = smoothstep(-0.025, 0.020, dir.y);
+          col = mix(col, sunDiscCol, sunDisc * dayVis * sunHorVis);
+
+          // 5. ชั้นก้อนเมฆ + แสงเงา 3 มิติ + Silver Lining 2 ชั้น + ลำแสง God Rays ลอดช่องเมฆ
+          if (dir.y > 0.012) {
+            vec2 uv = dir.xz / (dir.y + 0.24);
+            mat2 rotC = mat2(0.80, -0.60, 0.60, 0.80);
+
+            vec2 uv1 = uv * 0.20 + vec2(uTime * 0.006, uTime * 0.0025);
+            vec2 uv2 = (rotC * uv) * 0.34 - vec2(uTime * 0.004, -uTime * 0.005);
+
+            float n1 = sampleCloud(uv1);
+            float n2 = sampleCloud(uv2);
+            float rawDensity = n1 * 0.64 + n2 * 0.36;
+            float cloudShape = smoothstep(uCloudLow, uCloudHigh, rawDensity);
+
+            // --- God Rays (Crepuscular Rays) 8 ก้าวเฉพาะฝั่งดวงอาทิตย์ตอนกลางวัน/เย็น ---
+            float rayMask = smoothstep(0.38, 0.985, sDot) * smoothstep(0.015, 0.14, sDir.y) * dayVis;
+            float godRays = 0.0;
+            if (rayMask > 0.008) {
+              vec2 sunUV = sDir.xz / max(sDir.y + 0.24, 0.22);
+              vec2 toSun = sunUV - uv;
+              float toSunLen = length(toSun);
+              vec2 rayStep = (toSun / max(toSunLen, 0.0001)) * (min(toSunLen, 2.35) * 0.105);
+
+              float jitter = hashC(dir.xz * 260.0 + uTime * 0.03) * 0.65;
+              vec2 ruv = uv + rayStep * jitter;
+              float decay = 1.0;
+              float raySum = 0.0;
+              float weightSum = 0.0;
+
+              for (int i = 0; i < 8; i++) {
+                float rd = sampleCloudFast(ruv, rotC);
+                float gap = 1.0 - smoothstep(uCloudLow + 0.01, uCloudHigh + 0.02, rd);
+                raySum += gap * decay;
+                weightSum += decay;
+                decay *= 0.86;
+                ruv += rayStep;
+              }
+
+              float trans = raySum / max(weightSum, 0.001);
+              float sunCloud = smoothstep(uCloudLow, uCloudHigh + 0.06, sampleCloudFast(sunUV, rotC));
+              float rayContrast = mix(0.28, 1.35, sunCloud);
+              float shafts = pow(max(trans, 0.0), 2.15) * rayContrast;
+              float horizonDamp = smoothstep(0.012, 0.16, dir.y);
+              godRays = shafts * rayMask * horizonDamp * (1.0 - cloudShape * 0.82);
+            }
+
+            // แสงเงา 3 มิติอิงทิศทางดวงอาทิตย์ (และดวงจันทร์ตอนกลางคืน)
+            vec2 lightXZ = dayVis > 0.15 ? sDir.xz : mDir.xz;
+            vec2 sunStep = lightXZ * 0.055;
+            float nSun = sampleCloud(uv1 + sunStep);
+            float sunFacing = clamp(0.56 + (n1 - nSun) * 3.1, 0.0, 1.0);
+            float thicknessShade = mix(1.0, 0.66, smoothstep(uCloudLow + 0.12, uCloudHigh + 0.24, rawDensity));
+            float lit = clamp(sunFacing * thicknessShade, 0.0, 1.0);
+
+            vec3 dayLit  = mix(vec3(0.98, 0.98, 0.99), uSunColor * 1.03, mix(0.24, 0.78, sunsetWarm));
+            vec3 dayShad = mix(uTopColor * 0.56, uHorizonColor * 0.88, 0.62);
+            dayShad = mix(dayShad, mix(vec3(0.46, 0.36, 0.48), uHorizonColor * 0.84, 0.40), sunsetWarm * 0.78);
+
+            // คืนที่มีจันทร์: ด้านรับแสงจันทร์ออกเงินอุ่น ด้านเงาออกน้ำเงินเข้มนุ่ม
+            vec3 nightLit  = mix(uHorizonColor * 1.35, uMoonColor * 0.42 + uTopColor * 1.4, 0.58 * moonVis + 0.15);
+            vec3 nightShad = mix(uTopColor * 0.62, uHorizonColor * 0.75, 0.26);
+
+            vec3 cLit  = mix(nightLit, dayLit, dayVis);
+            vec3 cShad = mix(nightShad, dayShad, dayVis);
+            vec3 cloudCol = mix(cShad, cLit, lit);
+
+            // Silver Lining 2 ชั้น (ขอบเมฆบางเรืองแสงจ้าเวลาบังดวงอาทิตย์ / ดวงจันทร์)
+            float thinEdge = smoothstep(0.03, 0.32, cloudShape) * (1.0 - smoothstep(0.42, 0.95, cloudShape));
+            float sRimWide = pow(max(sDot, 0.0), 10.0) * (1.0 - cloudShape * 0.52) * 0.34;
+            float sRimCrisp = pow(max(sDot, 0.0), 36.0) * (thinEdge * 1.65 + (1.0 - cloudShape) * 0.32) * 0.85;
+            cloudCol += uSunColor * (sRimWide + sRimCrisp) * dayVis;
+
+            float mRim = (pow(max(mDot, 0.0), 14.0) * 0.28 + pow(max(mDot, 0.0), 42.0) * thinEdge * 0.65) * moonVis;
+            cloudCol += uMoonColor * mRim;
+
+            float horizonFade = smoothstep(0.012, 0.23, dir.y);
+            vec3 finalCloud = mix(uHorizonColor, cloudCol, horizonFade);
+            float cloudAlpha = cloudShape * horizonFade * uCloudAlphaMax;
+
+            // วาดเมฆทับฟ้าและดวงอาทิตย์ก่อน แล้วค่อยเติมลำแสง God Rays ให้พุ่งลอดออกมา
+            col = mix(col, finalCloud, cloudAlpha);
+            col += mix(uSunColor, vec3(1.0, 0.97, 0.90), 0.28) * godRays * mix(0.42, 0.56, sunsetWarm);
           }
 
           gl_FragColor = vec4(col, 1.0);
         }
       `
     });
-    scene.add(new THREE.Mesh(new THREE.SphereGeometry(3200, 32, 24), skyMat));
-
-    const sunDisk = new THREE.Mesh(
-      new THREE.SphereGeometry(58, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false })
-    );
-    scene.add(sunDisk);
-
-    const moonDisk = new THREE.Mesh(
-      new THREE.SphereGeometry(42, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xeef4ff, fog: false })
-    );
-    scene.add(moonDisk);
-
-    const STAR_COUNT = 1600;
-    const starPositions = new Float32Array(STAR_COUNT * 3);
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 0.94 + 0.06);
-      const r = 2800;
-      starPositions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
-      starPositions[i * 3 + 1] = r * Math.cos(phi);
-      starPositions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-    const starMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 7.5,
-      transparent: true,
-      opacity: 0.0,
-      fog: false,
-      depthWrite: false
-    });
-    scene.add(new THREE.Points(starGeo, starMat));
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(3200, 48, 32), skyMat);
+    skyDome.renderOrder = -10;
+    skyDome.frustumCulled = false;
+    scene.add(skyDome);
 
     // =========================================================================
-    // 6. SHARED TERRAIN UNIFORMS + FLAT 100-RAI MEADOW & CURVED BEACH
+    // 5B. REALISTIC 3D MOON (2K NASA Surface + Soft 2-Layer Halo + Cloud Veil)
+    //     เน้นแสงฟุ้งธรรมชาติ ไม่ติดเส้นแฉกหรือเลนส์แฟลร์
+    // =========================================================================
+    const moonGroup = new THREE.Group();
+    moonGroup.renderOrder = -8;
+    scene.add(moonGroup);
+
+    const moonUniforms = {
+      uMoonTex:       { value: moonTex },
+      uHasMoonTex:    { value: 0.0 },
+      uMoonColor:     skyUniforms.uMoonColor,
+      uMoonDir:       skyUniforms.uMoonDir,
+      uSunDir:        skyUniforms.uSunDir,
+      uHorizonColor:  skyUniforms.uHorizonColor,
+      uCloudTex:      skyUniforms.uCloudTex,
+      uHasCloudTex:   skyUniforms.uHasCloudTex,
+      uTime:          skyUniforms.uTime,
+      uCloudLow:      skyUniforms.uCloudLow,
+      uCloudHigh:     skyUniforms.uCloudHigh,
+      uCloudAlphaMax: skyUniforms.uCloudAlphaMax,
+      uMoonVis:       { value: 0.0 },
+      uPhaseLightDir: { value: new THREE.Vector3(0.24, 0.16, 0.95).normalize() }
+    };
+
+    const moonMat = new THREE.ShaderMaterial({
+      uniforms: moonUniforms,
+      transparent: true,
+      depthWrite: false,
+      fog: false,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
+        varying vec3 vWorldDir;
+        void main() {
+          vUv = uv;
+          vNormalView = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mv.xyz;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldDir = normalize(wp.xyz - cameraPosition);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMoonTex;
+        uniform float uHasMoonTex;
+        uniform vec3 uMoonColor;
+        uniform vec3 uMoonDir;
+        uniform vec3 uSunDir;
+        uniform vec3 uHorizonColor;
+        uniform sampler2D uCloudTex;
+        uniform float uHasCloudTex;
+        uniform float uTime;
+        uniform float uCloudLow;
+        uniform float uCloudHigh;
+        uniform float uCloudAlphaMax;
+        uniform float uMoonVis;
+        uniform vec3 uPhaseLightDir;
+        varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
+        varying vec3 vWorldDir;
+
+        float sampleMoonCloud(vec3 dir) {
+          if (dir.y <= 0.012 || uHasCloudTex < 0.5) return 0.0;
+          vec2 uv = dir.xz / (dir.y + 0.24);
+          mat2 rotC = mat2(0.80, -0.60, 0.60, 0.80);
+          vec2 uv1 = uv * 0.20 + vec2(uTime * 0.006, uTime * 0.0025);
+          vec2 uv2 = (rotC * uv) * 0.34 - vec2(uTime * 0.004, -uTime * 0.005);
+          float rd = texture2D(uCloudTex, uv1).r * 0.64 + texture2D(uCloudTex, uv2).r * 0.36;
+          return smoothstep(uCloudLow, uCloudHigh, rd) * smoothstep(0.012, 0.23, dir.y) * uCloudAlphaMax;
+        }
+
+        void main() {
+          vec3 n = normalize(vNormalView);
+          vec3 v = normalize(vViewPos);
+          float ndv = max(dot(n, v), 0.0);
+
+          // สีผิวหลุมอุกกาบาตจาก moon-2k.jpg
+          vec3 albedo = uHasMoonTex > 0.5 ? texture2D(uMoonTex, vUv).rgb : vec3(0.76, 0.75, 0.73);
+          float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+          vec3 craterCol = mix(vec3(luma), albedo, 0.65);
+          craterCol = mix(craterCol * 0.82, craterCol * 1.18, smoothstep(0.22, 0.82, luma));
+
+          // แสงข้างขึ้น–ข้างแรม + แสงสะท้อนจางๆ จากโลกด้านมืด
+          float ndl = dot(n, normalize(uPhaseLightDir));
+          float litMask = smoothstep(-0.14, 0.32, ndl);
+          float limb = pow(max(ndv, 0.0), 0.34);
+
+          // เปลี่ยนสีอุ่นขึ้นเมื่อดวงจันทร์อยู่ต่ำใกล้ขอบฟ้า
+          float lowWarm = (1.0 - smoothstep(0.02, 0.32, max(uMoonDir.y, 0.0)));
+          vec3 tint = mix(uMoonColor, vec3(1.0, 0.82, 0.56), lowWarm * 0.55);
+
+          vec3 dayMoonCol = craterCol * tint * (0.48 + 0.68 * litMask) * (0.76 + 0.34 * limb);
+          float softEdge = smoothstep(0.0, 0.16, ndv);
+          float horFade = smoothstep(-0.02, 0.04, normalize(uMoonDir).y);
+
+          // ให้เมฆลอยบังดวงจันทร์ได้จริง แต่ยังพอเห็นแสงทะลุบางๆ
+          float cloudCover = sampleMoonCloud(normalize(vWorldDir));
+          float alpha = softEdge * horFade * uMoonVis * mix(1.0, 0.24, cloudCover);
+          vec3 col = mix(dayMoonCol, uHorizonColor * 1.15 + tint * 0.25, lowWarm * 0.28 + cloudCover * 0.40);
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(52, 48, 36), moonMat);
+    moonMesh.renderOrder = -8;
+    moonGroup.add(moonMesh);
+
+    // แสงฟุ้งรอบดวงจันทร์ 2 ชั้น (เว้นตรงกลางให้ลายหลุมอุกกาบาตจาก moon-2k.jpg คมชัด)
+    function createMoonHalo(radius, innerPower, intensity, innerClear, renderOrder) {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMoonColor:     skyUniforms.uMoonColor,
+          uMoonDir:       skyUniforms.uMoonDir,
+          uCloudTex:      skyUniforms.uCloudTex,
+          uHasCloudTex:   skyUniforms.uHasCloudTex,
+          uTime:          skyUniforms.uTime,
+          uCloudLow:      skyUniforms.uCloudLow,
+          uCloudHigh:     skyUniforms.uCloudHigh,
+          uCloudAlphaMax: skyUniforms.uCloudAlphaMax,
+          uMoonVis:       moonUniforms.uMoonVis,
+          uPower:         { value: innerPower },
+          uIntensity:     { value: intensity },
+          uInnerClear:    { value: innerClear }
+        },
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false,
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vCenterDir;
+          void main() {
+            vUv = uv;
+            vec4 worldCenter = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+            vCenterDir = normalize(worldCenter.xyz - cameraPosition);
+            vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+            mvCenter.xy += position.xy;
+            gl_Position = projectionMatrix * mvCenter;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uMoonColor;
+          uniform vec3 uMoonDir;
+          uniform sampler2D uCloudTex;
+          uniform float uHasCloudTex;
+          uniform float uTime;
+          uniform float uCloudLow;
+          uniform float uCloudHigh;
+          uniform float uCloudAlphaMax;
+          uniform float uMoonVis;
+          uniform float uPower;
+          uniform float uIntensity;
+          uniform float uInnerClear;
+          varying vec2 vUv;
+          varying vec3 vCenterDir;
+
+          void main() {
+            vec2 p = vUv * 2.0 - 1.0;
+            float r = length(p);
+            if (r > 1.0) discard;
+            float centerDim = mix(0.24, 1.0, smoothstep(0.08, uInnerClear, r));
+            float glow = pow(max(1.0 - r, 0.0), uPower) * uIntensity * centerDim;
+
+            float cloudCover = 0.0;
+            if (vCenterDir.y > 0.012 && uHasCloudTex > 0.5) {
+              vec2 uv = vCenterDir.xz / (vCenterDir.y + 0.24);
+              mat2 rotC = mat2(0.80, -0.60, 0.60, 0.80);
+              vec2 uv1 = uv * 0.20 + vec2(uTime * 0.006, uTime * 0.0025);
+              vec2 uv2 = (rotC * uv) * 0.34 - vec2(uTime * 0.004, -uTime * 0.005);
+              float rd = texture2D(uCloudTex, uv1).r * 0.64 + texture2D(uCloudTex, uv2).r * 0.36;
+              cloudCover = smoothstep(uCloudLow, uCloudHigh, rd) * smoothstep(0.012, 0.23, vCenterDir.y) * uCloudAlphaMax;
+            }
+
+            float lowWarm = (1.0 - smoothstep(0.02, 0.32, max(uMoonDir.y, 0.0)));
+            vec3 tint = mix(uMoonColor, vec3(1.0, 0.84, 0.62), lowWarm * 0.48);
+            float horFade = smoothstep(-0.02, 0.05, normalize(uMoonDir).y);
+            float cloudMod = mix(1.0, 0.52, cloudCover);
+            gl_FragColor = vec4(tint * glow * uMoonVis * horFade * cloudMod, 1.0);
+          }
+        `
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), mat);
+      mesh.renderOrder = renderOrder;
+      mesh.frustumCulled = false;
+      return mesh;
+    }
+
+    const moonHaloInner = createMoonHalo(155, 2.9, 0.52, 0.36, -7);
+    const moonHaloOuter = createMoonHalo(490, 2.5, 0.24, 0.16, -7);
+    moonGroup.add(moonHaloInner, moonHaloOuter);
+
+    // =========================================================================
+    // 5C. REAL STAR CATALOG + PROCEDURAL STARS + STELLARIUM-STYLE CONSTELLATIONS
+    // =========================================================================
+    const starTiltGroup = new THREE.Group();
+    starTiltGroup.rotation.x = THREE.MathUtils.degToRad(OBSERVER_LAT_DEG - 90.0);
+    scene.add(starTiltGroup);
+
+    const starSpinGroup = new THREE.Group();
+    starTiltGroup.add(starSpinGroup);
+
+    const STAR_RADIUS = 2850;
+    const CONST_RADIUS = 2820;
+
+    function eqToLocalVec(raHours, decDeg, radius = STAR_RADIUS) {
+      const ra = (raHours * 15.0) * Math.PI / 180.0;
+      const dec = decDeg * Math.PI / 180.0;
+      const cosD = Math.cos(dec);
+      return new THREE.Vector3(
+        cosD * Math.sin(ra) * radius,
+        Math.sin(dec) * radius,
+        cosD * Math.cos(ra) * radius
+      );
+    }
+
+    const REAL_STARS = {
+      // Orion (นายพราน)
+      Betelgeuse: [5.919,   7.407,  0.45, 0xffd2a1, 'Betelgeuse'],
+      Rigel:      [5.242,  -8.202,  0.18, 0xcad8ff, 'Rigel'],
+      Bellatrix:  [5.419,   6.350,  1.64, 0xccd9ff, ''],
+      Saiph:      [5.796,  -9.670,  2.07, 0xc9d8ff, ''],
+      Alnitak:    [5.679,  -1.943,  1.74, 0xcad8ff, ''],
+      Alnilam:    [5.603,  -1.202,  1.69, 0xc8d7ff, ''],
+      Mintaka:    [5.533,  -0.299,  2.25, 0xcad8ff, ''],
+      Meissa:     [5.586,   9.934,  3.39, 0xd6e2ff, ''],
+      // Canis Major (สุนัขใหญ่)
+      Sirius:     [6.752, -16.716, -1.46, 0xe2eeff, 'Sirius'],
+      Adhara:     [6.977, -28.972,  1.50, 0xcad8ff, ''],
+      Wezen:      [7.140, -26.393,  1.83, 0xfff4e0, ''],
+      Mirzam:     [6.378, -17.956,  1.98, 0xcad8ff, ''],
+      Aludra:     [7.402, -29.303,  2.45, 0xcfe0ff, ''],
+      Furud:      [6.338, -30.063,  3.02, 0xd2e0ff, ''],
+      Muliphein:  [7.063, -15.633,  4.11, 0xd6e2ff, ''],
+      // Canis Minor (สุนัขเล็ก)
+      Procyon:    [7.655,   5.225,  0.40, 0xfff6e8, 'Procyon'],
+      Gomeisa:    [7.453,   8.289,  2.89, 0xd8e4ff, ''],
+      // Carina / Vela / Puppis (เรืออาร์โก)
+      Canopus:    [6.399, -52.696, -0.62, 0xf6f7ff, 'Canopus'],
+      Miaplacidus:[9.220, -69.717,  1.67, 0xedf2ff, ''],
+      Avior:      [8.375, -59.510,  1.86, 0xffdfb8, ''],
+      Aspidiske:  [9.285, -59.275,  2.21, 0xf2f5ff, ''],
+      Suhail:     [9.133, -43.433,  2.23, 0xffd4a8, ''],
+      Regor:      [8.159, -47.337,  1.75, 0xc7d9ff, ''],
+      Naos:       [8.060, -40.003,  2.21, 0xc2d6ff, ''],
+      Alsephina:  [8.745, -54.709,  1.93, 0xeef2ff, ''],
+      Markeb:     [9.369, -55.011,  2.47, 0xd5e1ff, ''],
+      // Lepus (กระต่ายป่า)
+      Arneb:      [5.546, -17.822,  2.58, 0xfff6df, ''],
+      Nihal:      [5.471, -20.759,  2.81, 0xffebc7, ''],
+      GammaLep:   [5.741, -22.448,  3.59, 0xfff6e5, ''],
+      DeltaLep:   [5.855, -20.876,  3.76, 0xffecc9, ''],
+      EpsilonLep: [5.091, -22.371,  3.19, 0xffdeb5, ''],
+      MuLep:      [5.215, -16.205,  3.29, 0xd8e4ff, ''],
+      ZetaLep:    [5.783, -14.822,  3.55, 0xeef2ff, ''],
+      // Columba (นกเขา)
+      Phact:      [5.661, -34.074,  2.65, 0xd6e2ff, ''],
+      Wazn:       [5.849, -35.768,  3.12, 0xffe4b8, ''],
+      Elkurud:    [6.126, -37.253,  4.35, 0xeef2ff, ''],
+      // Eridanus (แม่น้ำ)
+      Achernar:   [1.629, -57.237,  0.45, 0xc8daff, 'Achernar'],
+      Cursa:      [5.131,  -5.086,  2.78, 0xeef2ff, ''],
+      Zaurak:     [3.967, -13.509,  2.97, 0xffd4a3, ''],
+      Rana:       [3.721,  -9.763,  3.52, 0xffe0b5, ''],
+      Acamar:     [2.971, -40.305,  2.88, 0xedf2ff, ''],
+      // Taurus (วัว)
+      Aldebaran:  [4.599,  16.509,  0.87, 0xffc996, 'Aldebaran'],
+      Elnath:     [5.438,  28.608,  1.65, 0xd2e0ff, ''],
+      Tianguan:   [5.627,  21.143,  2.97, 0xd4e2ff, ''],
+      Ain:        [4.477,  19.180,  3.53, 0xffe0b3, ''],
+      PrimaHyadum:[4.330,  15.628,  3.65, 0xffe3b8, ''],
+      Alcyone:    [3.791,  24.105,  2.85, 0xc7dcff, ''],
+      // Gemini (คนคู่)
+      Pollux:     [7.755,  28.026,  1.16, 0xffddad, 'Pollux'],
+      Castor:     [7.577,  31.888,  1.58, 0xe5eeff, 'Castor'],
+      Alhena:     [6.629,  16.399,  1.93, 0xf0f5ff, ''],
+      Wasat:      [7.335,  21.982,  3.50, 0xf2f5ff, ''],
+      Mebsuta:    [6.732,  25.131,  3.06, 0xffeac4, ''],
+      Tejat:      [6.383,  22.514,  2.87, 0xffd0a6, ''],
+      Mekbuda:    [7.069,  20.570,  4.00, 0xffedd0, ''],
+      KappaGem:   [7.741,  24.398,  3.57, 0xffe6bf, ''],
+      // Auriga (สารถี)
+      Capella:    [5.278,  45.998,  0.08, 0xfff0cc, 'Capella'],
+      Menkalinan: [5.992,  44.947,  1.90, 0xeef3ff, ''],
+      ThetaAur:   [5.995,  37.213,  2.65, 0xe8efff, ''],
+      Hassaleh:   [4.950,  33.166,  2.69, 0xffd4a8, ''],
+      // Ursa Major (หมีใหญ่ / กระบวยใหญ่)
+      Dubhe:      [11.062, 61.751,  1.81, 0xffdfa8, ''],
+      Merak:      [11.031, 56.382,  2.34, 0xeff4ff, ''],
+      Phecda:     [11.897, 53.695,  2.41, 0xeff4ff, ''],
+      Megrez:     [12.257, 57.033,  3.32, 0xeef3ff, ''],
+      Alioth:     [12.900, 55.960,  1.76, 0xedf2ff, ''],
+      Mizar:      [13.399, 54.925,  2.23, 0xeff4ff, ''],
+      Alkaid:     [13.792, 49.313,  1.85, 0xcfdeff, ''],
+      // Ursa Minor (หมีเล็ก / ดาวเหนือ)
+      Polaris:    [2.530,  89.264,  1.97, 0xfff4dc, 'Polaris'],
+      Kochab:     [14.845, 74.156,  2.07, 0xffd7a3, ''],
+      Pherkad:    [15.345, 71.834,  3.00, 0xedf2ff, ''],
+      // Cassiopeia (ค้างคาว)
+      Schedar:    [0.675,  56.537,  2.24, 0xffd7a6, ''],
+      Caph:       [0.153,  59.150,  2.28, 0xfff3db, ''],
+      GammaCas:   [0.945,  60.717,  2.15, 0xcde0ff, ''],
+      Ruchbah:    [1.430,  60.235,  2.66, 0xe8efff, ''],
+      Segin:      [1.907,  63.670,  3.35, 0xcde0ff, ''],
+      // Crux (กางเขนใต้) & Centaurus
+      Acrux:      [12.443, -63.099, 0.77, 0xcadbff, 'Acrux'],
+      Mimosa:     [12.795, -59.689, 1.25, 0xcadbff, ''],
+      Gacrux:     [12.519, -57.113, 1.59, 0xffcaa0, ''],
+      Imai:       [12.252, -58.749, 2.79, 0xd2e2ff, ''],
+      AlphaCen:   [14.660, -60.834,-0.01, 0xfff1d4, 'Rigil Kent'],
+      Hadar:      [14.064, -60.373, 0.61, 0xc7d9ff, ''],
+      // Perseus
+      Mirfak:     [3.405,  49.861,  1.79, 0xfff3d6, ''],
+      Algol:      [3.136,  40.956,  2.09, 0xd4e2ff, ''],
+      // Leo / Summer Triangle / Bright Seasonal Anchors
+      Regulus:    [10.140, 11.967,  1.36, 0xd6e4ff, 'Regulus'],
+      Denebola:   [11.818, 14.572,  2.14, 0xf0f4ff, ''],
+      Algieba:    [10.333, 19.841,  2.01, 0xffdfa8, ''],
+      Zosma:      [11.235, 20.524,  2.56, 0xf2f5ff, ''],
+      Vega:       [18.616, 38.784,  0.03, 0xe0ecff, 'Vega'],
+      Altair:     [19.846,  8.868,  0.76, 0xf0f5ff, 'Altair'],
+      Deneb:      [20.690, 45.280,  1.25, 0xe6eeff, 'Deneb'],
+      Spica:      [13.420, -11.161, 0.98, 0xccdeff, 'Spica'],
+      Arcturus:   [14.261, 19.182, -0.05, 0xffd19c, 'Arcturus'],
+      Antares:    [16.490, -26.432, 1.06, 0xffbc8a, 'Antares']
+    };
+
+    const CONSTELLATIONS = [
+      {
+        name: 'ORION',
+        labelPos: [5.58, 1.5],
+        edges: [
+          ['Betelgeuse','Bellatrix'], ['Betelgeuse','Meissa'], ['Bellatrix','Meissa'],
+          ['Betelgeuse','Alnitak'], ['Bellatrix','Mintaka'],
+          ['Alnitak','Alnilam'], ['Alnilam','Mintaka'],
+          ['Alnitak','Saiph'], ['Mintaka','Rigel'], ['Saiph','Rigel']
+        ]
+      },
+      {
+        name: 'CANIS MAJOR',
+        labelPos: [6.88, -22.5],
+        edges: [
+          ['Sirius','Muliphein'], ['Sirius','Mirzam'], ['Sirius','Wezen'],
+          ['Wezen','Adhara'], ['Wezen','Aludra'], ['Adhara','Furud']
+        ]
+      },
+      {
+        name: 'CANIS MINOR',
+        labelPos: [7.55, 6.8],
+        edges: [['Procyon','Gomeisa']]
+      },
+      {
+        name: 'LEPUS',
+        labelPos: [5.48, -19.2],
+        edges: [
+          ['MuLep','Arneb'], ['Arneb','ZetaLep'], ['Arneb','Nihal'],
+          ['Nihal','EpsilonLep'], ['EpsilonLep','MuLep'],
+          ['Nihal','GammaLep'], ['GammaLep','DeltaLep'], ['DeltaLep','ZetaLep']
+        ]
+      },
+      {
+        name: 'COLUMBA',
+        labelPos: [5.86, -35.6],
+        edges: [['Phact','Wazn'], ['Wazn','Elkurud']]
+      },
+      {
+        name: 'CARINA & VELA',
+        labelPos: [8.35, -56.0],
+        edges: [
+          ['Canopus','Avior'], ['Avior','Miaplacidus'], ['Miaplacidus','Aspidiske'],
+          ['Aspidiske','Avior'], ['Avior','Alsephina'], ['Alsephina','Markeb'],
+          ['Alsephina','Regor'], ['Regor','Suhail'], ['Regor','Naos']
+        ]
+      },
+      {
+        name: 'ERIDANUS',
+        labelPos: [3.6, -24.0],
+        edges: [['Cursa','Rana'], ['Rana','Zaurak'], ['Zaurak','Acamar'], ['Acamar','Achernar']]
+      },
+      {
+        name: 'TAURUS',
+        labelPos: [4.75, 21.5],
+        edges: [
+          ['Aldebaran','PrimaHyadum'], ['PrimaHyadum','Ain'],
+          ['Aldebaran','Tianguan'], ['Ain','Elnath'], ['Tianguan','Elnath'],
+          ['Ain','Alcyone']
+        ]
+      },
+      {
+        name: 'GEMINI',
+        labelPos: [7.15, 25.0],
+        edges: [
+          ['Castor','Pollux'], ['Castor','Mebsuta'], ['Mebsuta','Tejat'],
+          ['Pollux','KappaGem'], ['KappaGem','Wasat'], ['Wasat','Mekbuda'], ['Mekbuda','Alhena']
+        ]
+      },
+      {
+        name: 'AURIGA',
+        labelPos: [5.55, 40.5],
+        edges: [
+          ['Capella','Menkalinan'], ['Menkalinan','ThetaAur'],
+          ['ThetaAur','Elnath'], ['Elnath','Hassaleh'], ['Hassaleh','Capella']
+        ]
+      },
+      {
+        name: 'URSA MAJOR',
+        labelPos: [12.3, 56.0],
+        edges: [
+          ['Dubhe','Merak'], ['Merak','Phecda'], ['Phecda','Megrez'],
+          ['Megrez','Dubhe'], ['Megrez','Alioth'], ['Alioth','Mizar'], ['Mizar','Alkaid']
+        ]
+      },
+      {
+        name: 'URSA MINOR',
+        labelPos: [13.5, 78.5],
+        edges: [['Polaris','Kochab'], ['Kochab','Pherkad'], ['Pherkad','Polaris']]
+      },
+      {
+        name: 'CASSIOPEIA',
+        labelPos: [0.95, 60.2],
+        edges: [['Caph','Schedar'], ['Schedar','GammaCas'], ['GammaCas','Ruchbah'], ['Ruchbah','Segin']]
+      },
+      {
+        name: 'CRUX',
+        labelPos: [12.5, -60.0],
+        edges: [['Acrux','Gacrux'], ['Mimosa','Imai']]
+      },
+      {
+        name: 'LEO',
+        labelPos: [10.85, 16.5],
+        edges: [['Regulus','Algieba'], ['Algieba','Zosma'], ['Zosma','Denebola'], ['Denebola','Regulus']]
+      },
+      {
+        name: 'PERSEUS',
+        labelPos: [3.3, 45.2],
+        edges: [['Mirfak','Algol']]
+      }
+    ];
+
+    const realKeys = Object.keys(REAL_STARS);
+    const BG_STAR_COUNT = 1400;
+    const totalStars = realKeys.length + BG_STAR_COUNT;
+
+    const starPos = new Float32Array(totalStars * 3);
+    const starCol = new Float32Array(totalStars * 3);
+    const starSize = new Float32Array(totalStars);
+    const starPhase = new Float32Array(totalStars);
+    const tmpCol = new THREE.Color();
+
+    realKeys.forEach((key, i) => {
+      const [ra, dec, mag, hex] = REAL_STARS[key];
+      const v = eqToLocalVec(ra, dec, STAR_RADIUS);
+      starPos[i * 3]     = v.x;
+      starPos[i * 3 + 1] = v.y;
+      starPos[i * 3 + 2] = v.z;
+
+      tmpCol.setHex(hex);
+      starCol[i * 3]     = tmpCol.r;
+      starCol[i * 3 + 1] = tmpCol.g;
+      starCol[i * 3 + 2] = tmpCol.b;
+
+      starSize[i] = THREE.MathUtils.clamp(11.5 - mag * 1.95, 4.2, 16.5);
+      starPhase[i] = (i * 1.73) % (Math.PI * 2);
+    });
+
+    let seed = 4219;
+    function seededRand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    const bgPalette = [0xdbe8ff, 0xf3f6ff, 0xfff5e4, 0xcad8ff, 0xffe8cb];
+
+    for (let j = 0; j < BG_STAR_COUNT; j++) {
+      const i = realKeys.length + j;
+      const u = seededRand() * 2 - 1;
+      const theta = seededRand() * Math.PI * 2;
+      const s = Math.sqrt(Math.max(0, 1 - u * u));
+      starPos[i * 3]     = STAR_RADIUS * s * Math.cos(theta);
+      starPos[i * 3 + 1] = STAR_RADIUS * u;
+      starPos[i * 3 + 2] = STAR_RADIUS * s * Math.sin(theta);
+
+      tmpCol.setHex(bgPalette[Math.floor(seededRand() * bgPalette.length)]);
+      const dim = 0.45 + 0.55 * Math.pow(seededRand(), 1.6);
+      starCol[i * 3]     = tmpCol.r * dim;
+      starCol[i * 3 + 1] = tmpCol.g * dim;
+      starCol[i * 3 + 2] = tmpCol.b * dim;
+
+      starSize[i] = 1.6 + Math.pow(seededRand(), 2.6) * 4.4;
+      starPhase[i] = seededRand() * Math.PI * 2;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('aColor', new THREE.BufferAttribute(starCol, 3));
+    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+    starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+
+    const starUniforms = {
+      uTime:          skyUniforms.uTime,
+      uStarVis:       skyUniforms.uStarVis,
+      uPixelRatio:    { value: dpr },
+      uMoonDir:       skyUniforms.uMoonDir,
+      uMoonVis:       moonUniforms.uMoonVis,
+      uCloudTex:      skyUniforms.uCloudTex,
+      uHasCloudTex:   skyUniforms.uHasCloudTex,
+      uCloudLow:      skyUniforms.uCloudLow,
+      uCloudHigh:     skyUniforms.uCloudHigh,
+      uCloudAlphaMax: skyUniforms.uCloudAlphaMax
+    };
+
+    const starMat = new THREE.ShaderMaterial({
+      uniforms: starUniforms,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false,
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aSize;
+        attribute float aPhase;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        varying vec3 vWorldDir;
+        void main() {
+          vColor = aColor;
+          vTwinkle = 0.78 + 0.22 * sin(uTime * (1.2 + fract(aPhase) * 2.1) + aPhase * 6.28);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldDir = normalize(wp.xyz - cameraPosition);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = aSize * uPixelRatio;
+        }
+      `,
+      fragmentShader: `
+        uniform float uStarVis;
+        uniform vec3 uMoonDir;
+        uniform float uMoonVis;
+        uniform sampler2D uCloudTex;
+        uniform float uHasCloudTex;
+        uniform float uTime;
+        uniform float uCloudLow;
+        uniform float uCloudHigh;
+        uniform float uCloudAlphaMax;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        varying vec3 vWorldDir;
+
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+          if (dir.y < -0.01 || uStarVis <= 0.005) discard;
+
+          vec2 p = gl_PointCoord * 2.0 - 1.0;
+          float d = length(p);
+          if (d > 1.0) discard;
+
+          float core = exp(-d * d * 9.0);
+          float halo = pow(max(1.0 - d, 0.0), 2.8) * 0.48;
+          float shape = core + halo;
+
+          float cloudCover = 0.0;
+          if (dir.y > 0.012 && uHasCloudTex > 0.5) {
+            vec2 uv = dir.xz / (dir.y + 0.24);
+            mat2 rotC = mat2(0.80, -0.60, 0.60, 0.80);
+            vec2 uv1 = uv * 0.20 + vec2(uTime * 0.006, uTime * 0.0025);
+            vec2 uv2 = (rotC * uv) * 0.34 - vec2(uTime * 0.004, -uTime * 0.005);
+            float rd = texture2D(uCloudTex, uv1).r * 0.64 + texture2D(uCloudTex, uv2).r * 0.36;
+            cloudCover = smoothstep(uCloudLow, uCloudHigh, rd) * smoothstep(0.012, 0.23, dir.y) * uCloudAlphaMax;
+          }
+
+          float horFade = smoothstep(-0.01, 0.16, dir.y);
+          float mDot = max(dot(dir, normalize(uMoonDir)), 0.0);
+          float moonDim = 1.0 - smoothstep(0.955, 0.9985, mDot) * 0.85 * uMoonVis;
+
+          float alpha = shape * vTwinkle * uStarVis * horFade * moonDim * (1.0 - cloudCover * 0.94);
+          if (alpha < 0.01) discard;
+          gl_FragColor = vec4(vColor * alpha * 1.15, alpha);
+        }
+      `
+    });
+
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.renderOrder = -9;
+    starPoints.frustumCulled = false;
+    starSpinGroup.add(starPoints);
+
+    // เส้นกลุ่มดาวและป้ายชื่อสไตล์ Stellarium (เปิด/ปิดด้วยปุ่ม ✨ กลุ่มดาว)
+    const constellationGroup = new THREE.Group();
+    constellationGroup.visible = state.showConstellations;
+    starSpinGroup.add(constellationGroup);
+
+    const lineVerts = [];
+    CONSTELLATIONS.forEach(c => {
+      c.edges.forEach(([aKey, bKey]) => {
+        const a = REAL_STARS[aKey];
+        const b = REAL_STARS[bKey];
+        if (!a || !b) return;
+        const va = eqToLocalVec(a[0], a[1], CONST_RADIUS);
+        const vb = eqToLocalVec(b[0], b[1], CONST_RADIUS);
+        lineVerts.push(va.x, va.y, va.z, vb.x, vb.y, vb.z);
+      });
+    });
+    const constLineGeo = new THREE.BufferGeometry();
+    constLineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+    const constLineMat = new THREE.LineBasicMaterial({
+      color: 0x9ec5fe,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      fog: false
+    });
+    const constLines = new THREE.LineSegments(constLineGeo, constLineMat);
+    constLines.renderOrder = -6;
+    constLines.frustumCulled = false;
+    constellationGroup.add(constLines);
+
+    function makeSkyLabel(text, color = '#9cc5f8', scaleW = 360, scaleH = 90, fontSize = 38, weight = '500') {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.font = `${weight} ${fontSize}px "Noto Sans Thai", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(2, 6, 23, 0.90)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = color;
+      ctx.fillText(text, 256, 64);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        fog: false
+      });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(scaleW, scaleH, 1);
+      sp.renderOrder = -5;
+      return sp;
+    }
+
+    const skyLabelMats = [];
+    CONSTELLATIONS.forEach(c => {
+      const sp = makeSkyLabel(c.name, 'rgba(156, 197, 252, 0.88)', 440, 110, 34, '500');
+      sp.position.copy(eqToLocalVec(c.labelPos[0], c.labelPos[1], CONST_RADIUS));
+      constellationGroup.add(sp);
+      skyLabelMats.push({ mat: sp.material, mult: 0.72 });
+    });
+
+    realKeys.forEach(key => {
+      const [ra, dec, , , label] = REAL_STARS[key];
+      if (!label) return;
+      const sp = makeSkyLabel(label, 'rgba(241, 245, 249, 0.92)', 290, 72, 34, '400');
+      const v = eqToLocalVec(ra, dec, CONST_RADIUS);
+      sp.position.copy(v).add(new THREE.Vector3(0, 48, 0));
+      constellationGroup.add(sp);
+      skyLabelMats.push({ mat: sp.material, mult: 0.86 });
+    });
+
+    // =========================================================================
+    // 6. TERRAIN SHADER (Option-C Embankment + 3-Layer Creamy-White Sand)
     // =========================================================================
     const worldLight = {
       uGrassTex:     { value: grassTex },
       uSandTex:      { value: sandTex },
       uSunDir:       { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
-      uSunColor:     { value: new THREE.Color(0xfff9e6) },
-      uSkyTop:       { value: new THREE.Color(0x145ec7) },
-      uHorizonColor: { value: new THREE.Color(0x9bd4ff) },
-      uAmbientInt:   { value: 0.74 },
-      uLightInt:     { value: 1.15 },
+      uSunColor:     { value: new THREE.Color(0xfff6e3) },
+      uSkyTop:       { value: new THREE.Color(0x246cc4) },
+      uHorizonColor: { value: new THREE.Color(0xbce0ff) },
+      uAmbientInt:   { value: 0.64 },
+      uLightInt:     { value: 1.00 },
       uTime:         { value: 0.0 },
       uFogDensity:   { value: FOG_DENSITY }
     };
 
-    // สร้างแกน Z แบบไม่สม่ำเสมอเพื่อให้ชายหาด (160..290) ละเอียดรับแนวอ่าวโค้ง
     const zSamples = [
-      -1050, -680, -420, -260, -180, -160, -100, -40, 20, 80, 140, 155, 160
+      -1050, -680, -420, -260, -180, -160, -110, -60, -10, 40, 90, 130, 146, 154,
+      158.0, 159.2, 160.0, 160.6, 161.2, 161.8, 162.5, 163.2, 163.8, 164.4, 165.0, 165.6, 166.5, 168.0,
+      172, 178, 184, 190, 194
     ];
-    for (let z = 166; z <= 252; z += 4) zSamples.push(z);
-    for (let z = 260; z <= 340; z += 10) zSamples.push(z);
-    zSamples.push(400, 520, 720, 1050);
+    for (let z = 198; z <= 242; z += 2) zSamples.push(z);
+    zSamples.push(246, 252, 260, 272, 290, 320, 360, 440, 580, 800, 1100);
 
-    const segX = 200;
+    const segX = 220;
     const segZ = zSamples.length - 1;
     const terrainGeo = new THREE.PlaneGeometry(1, 1, segX, segZ);
     terrainGeo.rotateX(-Math.PI / 2);
@@ -618,10 +1447,10 @@
     for (let iz = 0; iz <= segZ; iz++) {
       const z = zSamples[iz];
       for (let ix = 0; ix <= segX; ix++) {
-        const u = (ix / segX) * 2.0 - 1.0; // [-1, +1]
+        const u = (ix / segX) * 2.0 - 1.0;
         const sgn = u < 0 ? -1 : 1;
         const au = Math.abs(u);
-        const x = sgn * (480 * au + 1920 * au * au * au); // แน่นตรงกลาง ±480 ม., กว้างสุด ±2400 ม.
+        const x = sgn * (480 * au + 1920 * au * au * au);
         const idx = iz * (segX + 1) + ix;
         tPos.setXYZ(idx, x, getGroundY(x, z), z);
       }
@@ -662,9 +1491,12 @@
           return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
                      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
         }
+        float fbm2(vec2 p) {
+          return noise(p) * 0.65 + noise(p * 2.07 + vec2(4.1, 2.3)) * 0.35;
+        }
 
         float getShorelineZ(float x) {
-          return 220.0
+          return 225.0
             + sin(x * 0.012 + 0.5) * 6.2
             + sin(x * 0.027 - 1.2) * 3.1
             + cos(x * 0.0058 + 1.9) * 1.8;
@@ -673,8 +1505,10 @@
         void main() {
           vec2 wp = vWorldPos.xz;
           float dist = length(cameraPosition - vWorldPos);
+          vec3 n = normalize(vNormalW);
+          vec3 lDir = normalize(uSunDir.y >= 0.0 ? uSunDir : -uSunDir);
+          vec3 viewDir = normalize(cameraPosition - vWorldPos);
 
-          // ซ้อนลายหญ้า 3 ระดับเพื่อไม่ให้เห็นตารางซ้ำทั้งใกล้และไกลสุดสายตา 100 ไร่
           vec2 uv1 = wp * 0.22;
           mat2 rot1 = mat2(0.76, 0.65, -0.65, 0.76);
           mat2 rot2 = mat2(-0.42, 0.91, -0.91, -0.42);
@@ -685,35 +1519,60 @@
           vec3 farGrass = texture2D(uGrassTex, uv3).rgb;
           vec3 grassCol = mix(nearGrass, farGrass, smoothstep(70.0, 320.0, dist) * 0.52);
 
-          // โทนสีเขียวนุ่มๆ ให้มีมิติทุ่งหญ้ากว้าง
           float macroVar = noise(wp * 0.0042);
-          grassCol *= mix(vec3(0.92, 0.98, 0.88), vec3(1.05, 1.04, 0.90), macroVar);
+          grassCol *= mix(vec3(0.92, 1.00, 0.84), vec3(1.06, 1.09, 0.88), macroVar);
 
-          // เส้นตัดหญ้า -> ทราย เป็นเส้นตรงขนานขอบล่างแปลง 100 ไร่ (z = 160)
-          float edgeGrain = (noise(wp * 0.14) - 0.5) * 0.65;
-          float sandMask = smoothstep(159.3, 160.7, vWorldPos.z + edgeGrain);
-          vec3 sandCol = mix(
-            texture2D(uSandTex, wp * 0.18).rgb,
-            texture2D(uSandTex, (rot1 * wp) * 0.065 + vec2(2.1, 3.4)).rgb,
-            0.35
-          );
+          float toeNoise = (noise(wp * 0.35) - 0.5) * 0.65 + (noise(wp * 0.12) - 0.5) * 0.30;
+          float sandMask = smoothstep(164.35, 165.75, vWorldPos.z + toeNoise);
 
-          // แนวทรายเปียกสีเข้มแนบขอบน้ำอ่าวโค้ง
+          float bankMask = smoothstep(159.8, 160.6, vWorldPos.z) * (1.0 - sandMask);
+          float bankStripe = noise(vec2(wp.x * 0.55, wp.y * 0.18));
+          grassCol = mix(grassCol, grassCol * mix(vec3(0.75, 0.84, 0.69), vec3(0.90, 0.95, 0.78), bankStripe), bankMask * 0.85);
+
+          float toeDry = smoothstep(163.5, 165.2, vWorldPos.z + toeNoise) * (1.0 - sandMask);
+          grassCol = mix(grassCol, grassCol * vec3(1.05, 0.95, 0.74), toeDry * 0.45);
+
           float shoreDist = vWorldPos.z - getShorelineZ(vWorldPos.x);
-          float wetMask = smoothstep(-5.5, 0.6, shoreDist) * sandMask;
-          sandCol = mix(sandCol, sandCol * 0.64, wetMask * 0.78);
+          float wetNoise = (noise(wp * 0.18) - 0.5) * 0.90;
+
+          vec3 sTex1 = texture2D(uSandTex, wp * 0.30).rgb;
+          vec3 sTex2 = texture2D(uSandTex, (rot1 * wp) * 0.11 + vec2(2.1, 3.4)).rgb;
+          vec3 rawSand = mix(sTex1, sTex2, 0.38);
+          float sLuma = dot(rawSand, vec3(0.299, 0.587, 0.114));
+          vec3 creamyBase = mix(vec3(0.89, 0.85, 0.77), rawSand * vec3(1.06, 1.04, 0.97), 0.22);
+          float fineGrain = (sLuma - 0.68) * 0.12;
+          vec3 sandCol = clamp(creamyBase + fineGrain, 0.68, 0.98);
+          float softPatch = fbm2(wp * 0.045 + vec2(7.2, 1.9));
+          sandCol *= mix(0.96, 1.03, softPatch);
+
+          float bermMask = smoothstep(-14.8, -12.2, shoreDist + wetNoise * 0.5) * (1.0 - smoothstep(-4.2, -2.8, shoreDist));
+          sandCol *= mix(vec3(1.0), vec3(0.95, 0.92, 0.88), bermMask * 0.75);
+
+          float wetMask = smoothstep(-3.75, -0.95, shoreDist + wetNoise) * sandMask;
+          sandCol = mix(sandCol, sandCol * vec3(0.68, 0.64, 0.57), wetMask);
+          float tideLine = exp(-pow((shoreDist + 3.4 + wetNoise * 0.75) / 0.55, 2.0)) * sandMask;
+          sandCol *= (1.0 - tideLine * 0.08);
 
           vec3 albedo = mix(grassCol, sandCol, sandMask);
 
-          // เงาเมฆลอยจางๆ บนทุ่งหญ้ากว้าง
           float cloudShad = noise(wp * 0.0028 + vec2(uTime * 0.010, uTime * 0.004));
           float shadowMult = mix(0.88, 1.05, smoothstep(0.32, 0.70, cloudShad));
 
-          vec3 n = normalize(vNormalW);
-          vec3 lDir = normalize(uSunDir.y >= 0.0 ? uSunDir : -uSunDir);
           float ndl = max(dot(n, lDir), 0.0);
-          vec3 hemi = mix(vec3(0.46, 0.42, 0.34), uSkyTop * 0.9 + vec3(0.35), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
+          vec3 hemi = mix(vec3(0.42, 0.39, 0.32), uSkyTop * 0.85 + vec3(0.34), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
           vec3 col = albedo * (hemi * uAmbientInt + uSunColor * ndl * uLightInt * shadowMult);
+
+          float toeAO = 1.0 - 0.20 * exp(-pow((vWorldPos.z - 165.0) / 1.45, 2.0));
+          col *= toeAO;
+
+          float ndvW = max(dot(n, viewDir), 0.0);
+          float wetFresnel = (0.08 + 0.92 * pow(max(1.0 - ndvW, 0.0), 3.1)) * wetMask;
+          vec3 wetSkyRefl = mix(uHorizonColor * 0.78, uSkyTop * 0.75 + uHorizonColor * 0.42, 0.32);
+          col = mix(col, wetSkyRefl, clamp(wetFresnel * 0.52, 0.0, 0.44));
+
+          vec3 halfW = normalize(lDir + viewDir);
+          float wetSpec = pow(max(dot(n, halfW), 0.0), 58.0) * wetMask * 0.36;
+          col += uSunColor * wetSpec;
 
           float f = dist * uFogDensity;
           float fogFactor = 1.0 - exp(-(f * f));
@@ -744,51 +1603,41 @@
       const pos = geo.attributes.position;
 
       for (let iz = 0; iz <= rzSeg; iz++) {
-        // iz = 0 อยู่ทิศเหนือ (zBack), iz = rzSeg อยู่ด้านหน้า (zFoot) เพื่อให้ Normal หันขึ้น +Y
-        const vf = iz / rzSeg; // 0 = back foot, 1 = front foot
-        const uPeak = 0.42;    // ตำแหน่งสันเขา
+        const vf = iz / rzSeg;
+        const uPeak = 0.42;
 
         for (let ix = 0; ix <= rxSeg; ix++) {
           const ux = (ix / rxSeg) * 2.0 - 1.0;
           const sgn = ux < 0 ? -1 : 1;
           const au = Math.abs(ux);
-          // หนาแน่นกลางจอ ±700 ม. และทอดยาวตรงสุดสายตา ±2400 ม. ไม่โอบโค้งข้าง
           const x = sgn * (700 * au + 1700 * au * au * au);
 
-          // ความสูงสันเขาทอดสลับยอดและหุบเขาโค้งต่อเนื่องอยู่ในช่วง [minH, maxH] เป๊ะๆ
           const w1 = Math.sin(x * f1 + p1) * 0.50;
           const w2 = Math.sin(x * f2 + p2) * 0.30;
           const w3 = (1.0 - Math.abs(Math.sin(x * f3 + p3))) * 0.40 - 0.20;
           const n = Math.max(0, Math.min(1, 0.5 + (w1 + w2 + w3) * 0.58));
           const crestH = minH + (maxH - minH) * n;
 
-          // บิดตำแหน่งแนวสันเขาไปมาเล็กน้อยให้มีมิติพารัลแลกซ์
           const cz = zCrest + Math.sin(x * 0.0046 + p1) * crestWaveAmp + Math.cos(x * 0.009 + p2) * (crestWaveAmp * 0.35);
 
           let z, sProfile;
           if (vf >= uPeak) {
-            // ลาดด้านหน้า (หันเข้าหาแปลง 100 ไร่)
-            const t = (vf - uPeak) / (1.0 - uPeak); // 0 = สันเขา, 1 = เชิงเขาหน้า
+            const t = (vf - uPeak) / (1.0 - uPeak);
             z = THREE.MathUtils.lerp(cz, zFoot, t);
             sProfile = 1.0 - t;
           } else {
-            // ลาดด้านหลัง
-            const t = (uPeak - vf) / uPeak; // 0 = สันเขา, 1 = เชิงเขาหลัง
+            const t = (uPeak - vf) / uPeak;
             z = THREE.MathUtils.lerp(cz, zBack, t);
             sProfile = 1.0 - t;
           }
 
-          // ทรงภูเขาสเตปป์: โคนลาดนุ่ม สันค่อนข้างชัด
           const baseShape = Math.pow(Math.sin(sProfile * Math.PI * 0.5), 1.32);
-
-          // ร่องเนินและสันย่อยพาดลงมาตามความลาดเพื่อรับแสง-เงาเหมือนภาพทุ่งสเตปป์
           const foldEnv = Math.sin(sProfile * Math.PI);
           const foldWave = Math.sin(x * foldFreq + Math.sin(x * 0.0068 + p2) * 2.1 + sProfile * 1.45)
                          + Math.cos(x * (foldFreq * 0.56) - sProfile * 0.9 + p3) * 0.45;
           const fold = foldWave * foldAmp * foldEnv;
 
           let y = crestH * baseShape + fold;
-          // กดขอบโคนหน้า-หลังให้ฝังใต้พื้นราบเล็กน้อย กันรอยต่อลอย
           if (vf === 0 || vf === 1) y = -0.35;
           else y = Math.max(-0.2, y);
 
@@ -853,11 +1702,9 @@
             vec3 g2 = texture2D(uGrassTex, (rot * wp) * 0.016 + vec2(2.7, 5.1)).rgb;
             vec3 grass = mix(g1, g2, 0.55);
 
-            // เพิ่มความแตกต่างสีสันบนยอดเขาและร่องเงา
             float macro = noise(wp * 0.0048);
-            vec3 albedo = grass * uLayerTint * mix(vec3(0.88, 0.94, 0.88), vec3(1.06, 1.05, 0.94), macro);
+            vec3 albedo = grass * uLayerTint * mix(vec3(0.88, 0.94, 0.86), vec3(1.06, 1.06, 0.92), macro);
 
-            // เงาเมฆลอยผ่านหน้าผาและเนินหญ้า
             float cloudShad = noise(wp * 0.0032 + vec2(uTime * 0.010, uTime * 0.004));
             float shMult = mix(0.76, 1.08, smoothstep(0.30, 0.68, cloudShad));
 
@@ -865,11 +1712,9 @@
             vec3 lDir = normalize(uSunDir.y >= 0.0 ? uSunDir : -uSunDir);
             float ndl = max(dot(n, lDir), 0.0);
 
-            // เพิ่มคอนทราสต์แสง-เงาระหว่างด้านรับแดดกับร่องเนินให้รอยตัดระหว่างชั้นคมชัด
             vec3 hemi = mix(vec3(0.28, 0.34, 0.30), uSkyTop * 0.82 + vec3(0.30), clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
-            vec3 col = albedo * (hemi * (uAmbientInt * 0.82) + uSunColor * ndl * (uLightInt * 1.28) * shMult);
+            vec3 col = albedo * (hemi * (uAmbientInt * 0.85) + uSunColor * ndl * (uLightInt * 1.25) * shMult);
 
-            // แยกชั้นระยะด้วยหมอกสีฟ้าอ่อนเฉพาะแต่ละชั้น + หมอกตามระยะจริง
             float dist = length(cameraPosition - vWorldPos);
             float f = dist * uFogDensity;
             float distFog = 1.0 - exp(-(f * f));
@@ -887,7 +1732,6 @@
       return mesh;
     }
 
-    // ชั้นใกล้: สูง ~40–55 ม. (โคนเริ่มพ้นขอบที่ราบ z = -175)
     createRidgeMesh({
       zFoot: -175, zCrest: -290, zBack: -410,
       minH: 40, maxH: 55,
@@ -897,7 +1741,6 @@
       tintHex: 0xdfeecf, hazeMix: 0.04
     });
 
-    // ชั้นกลาง: สูง ~80–110 ม. (วางสลับยอดกับชั้นใกล้)
     createRidgeMesh({
       zFoot: -325, zCrest: -445, zBack: -580,
       minH: 80, maxH: 110,
@@ -907,7 +1750,6 @@
       tintHex: 0xaed4b0, hazeMix: 0.16
     });
 
-    // ชั้นไกล: สูง ~130–170 ม. (ทอดยาวเป็นฉากหลังสุดสายตา)
     createRidgeMesh({
       zFoot: -480, zCrest: -635, zBack: -880,
       minH: 130, maxH: 170,
@@ -918,15 +1760,19 @@
     });
 
     // =========================================================================
-    // 8. ANIMATED OCEAN SHADER (Curved Bay Mesh + 3-Layer Normal + Foam 003 Lace)
+    // 8. ANIMATED OCEAN SHADER (Synced Beach + 2-Layer Moonlight Glitter Path)
     // =========================================================================
     const oceanUniforms = {
       uTime:         { value: 0 },
+      uSeaLevel:     { value: SEA_LEVEL },
       uSunDir:       { value: new THREE.Vector3(0, 0.8, 0.24).normalize() },
-      uSunColor:     { value: new THREE.Color(0xfff9e6) },
-      uDeepColor:    { value: new THREE.Color(0x203e5f) },
-      uShallowColor: { value: new THREE.Color(0x3a6080) },
-      uHorizonColor: { value: new THREE.Color(0x9bd4ff) },
+      uSunColor:     { value: new THREE.Color(0xfff6e3) },
+      uMoonDir:      skyUniforms.uMoonDir,
+      uMoonColor:    skyUniforms.uMoonColor,
+      uMoonVis:      moonUniforms.uMoonVis,
+      uDeepColor:    { value: new THREE.Color(0x153a5a) },
+      uShallowColor: { value: new THREE.Color(0x286f86) },
+      uHorizonColor: { value: new THREE.Color(0xbce0ff) },
       uFogDensity:   { value: FOG_DENSITY },
       uNormalMap:    { value: waterNormalTex },
       uHasNormalMap: { value: 0.0 },
@@ -937,17 +1783,51 @@
     const oceanMat = new THREE.ShaderMaterial({
       uniforms: oceanUniforms,
       transparent: true,
+      depthWrite: false,
       vertexShader: `
         uniform float uTime;
+        uniform float uSeaLevel;
         varying vec3 vWorldPos;
         varying float vWaveHeight;
         varying float vShoreDist;
+        varying float vWaterDepth;
 
         float getShorelineZ(float x) {
-          return 220.0
+          return 225.0
             + sin(x * 0.012 + 0.5) * 6.2
             + sin(x * 0.027 - 1.2) * 3.1
             + cos(x * 0.0058 + 1.9) * 1.8;
+        }
+
+        float getBeachY(float wz, float shoreZ) {
+          if (wz <= 160.0) return 0.0;
+          if (wz <= 165.0) {
+            float t = (wz - 160.0) / 5.0;
+            float s = t * t * (3.0 - 2.0 * t);
+            return -1.2 * s;
+          }
+          float bermStartZ = shoreZ - 14.0;
+          float bermEndZ = shoreZ - 3.5;
+          if (wz <= bermStartZ) {
+            float t1 = (wz - 165.0) / max(1.0, bermStartZ - 165.0);
+            return -1.2 + (-1.36 + 1.2) * t1;
+          }
+          if (wz <= bermEndZ) {
+            float t2 = (wz - bermStartZ) / 10.5;
+            float s2 = t2 * t2 * (3.0 - 2.0 * t2);
+            return -1.36 + (-1.88 + 1.36) * s2;
+          }
+          if (wz <= shoreZ) {
+            float t3 = (wz - bermEndZ) / 3.5;
+            return -1.88 + (uSeaLevel + 1.88) * t3;
+          }
+          float d = wz - shoreZ;
+          return uSeaLevel - (0.14 * d) / (1.0 + d * 0.016);
+        }
+
+        float smax(float a, float b, float k) {
+          float h = max(k - abs(a - b), 0.0) / k;
+          return max(a, b) + h * h * k * 0.25;
         }
 
         float hash2v(vec2 p) {
@@ -965,40 +1845,38 @@
         }
 
         void main() {
-          // position.x = World X, position.z = shoreDist (-4.0 .. +1600.0)
           float wx = position.x;
           float d = position.z;
           float shoreZ = getShorelineZ(wx);
           float wz = shoreZ + d;
+          float beachY = getBeachY(wz, shoreZ);
 
-          // คลื่นหลักซัดเข้าหาฝั่ง (-Z) ตามแนวโค้งของอ่าว
-          float curve = (noise2v(vec2(wx * 0.032, uTime * 0.02)) - 0.5) * 2.4;
-          float swell1 = sin((d + curve) * 0.40 + uTime * 1.45) * 0.068;
-          float swell2 = sin(wx * 0.075 + wz * 0.16 + uTime * 1.05) * 0.045;
-          float swell3 = sin(wx * -0.055 + wz * 0.24 + uTime * 1.25) * 0.026;
-          float shoreDamp = smoothstep(0.0, 10.0, d);
+          float curve = (noise2v(vec2(wx * 0.032, uTime * 0.02)) - 0.5) * 3.0;
+          float swell1 = sin((d + curve) * 0.34 + uTime * 1.35) * 0.095;
+          float swell2 = sin(wx * 0.072 + wz * 0.14 + uTime * 1.02) * 0.055;
+          float swell3 = sin(wx * -0.052 + wz * 0.21 + uTime * 1.22) * 0.032;
+          float shoreDamp = smoothstep(0.0, 7.5, d);
           float w = (swell1 + swell2 + swell3) * shoreDamp;
 
-          float wy = -0.35 + w;
-          // โซนน้ำเลียชายหาด (-4 .. 0 ม.) ยกขึ้นตามความชันหาดทราย 2.5 ซม. กันซ้อนจม
-          if (d <= 0.0) {
-            float bw = max(1.0, shoreZ - 160.0);
-            float t = clamp((wz - 160.0) / bw, 0.0, 1.0);
-            float beachY = -0.35 * (0.35 * t + 0.65 * t * t);
-            wy = beachY + 0.025;
-          }
+          float seaY = uSeaLevel + w;
+          float wy = smax(seaY, beachY + 0.028, 0.065);
 
           vec4 wp = modelMatrix * vec4(wx, wy, wz, 1.0);
           vWorldPos = wp.xyz;
           vWaveHeight = w;
           vShoreDist = d;
+          vWaterDepth = max(0.0, seaY - beachY);
           gl_Position = projectionMatrix * viewMatrix * wp;
         }
       `,
       fragmentShader: `
         uniform float uTime;
+        uniform float uSeaLevel;
         uniform vec3 uSunDir;
         uniform vec3 uSunColor;
+        uniform vec3 uMoonDir;
+        uniform vec3 uMoonColor;
+        uniform float uMoonVis;
         uniform vec3 uDeepColor;
         uniform vec3 uShallowColor;
         uniform vec3 uHorizonColor;
@@ -1010,6 +1888,7 @@
         varying vec3 vWorldPos;
         varying float vWaveHeight;
         varying float vShoreDist;
+        varying float vWaterDepth;
 
         float hash2(vec2 p) {
           return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -1025,24 +1904,15 @@
           return a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
         }
         float fbm2(vec2 p) {
-          float val = 0.0;
-          float amp = 0.5;
-          float freq = 1.0;
-          for (int i = 0; i < 2; i++) {
-            val += amp * valueNoise(p * freq);
-            freq *= 2.02;
-            amp *= 0.5;
-          }
-          return val;
+          return valueNoise(p) * 0.65 + valueNoise(p * 2.05 + vec2(3.7, 1.9)) * 0.35;
         }
 
         void main() {
           vec3 viewDir = normalize(cameraPosition - vWorldPos);
           vec2 p = vWorldPos.xz;
           float dist = length(cameraPosition - vWorldPos);
-          float shoreDist = vShoreDist;
+          float d = vShoreDist;
 
-          // ซ้อน Normal Map 3 ชั้นหมุนคนละมุม
           vec2 ripple = vec2(0.0);
           vec3 normal;
           if (uHasNormalMap > 0.5) {
@@ -1056,8 +1926,8 @@
             vec3 n2 = texture2D(uNormalMap, uv2).rgb * 2.0 - 1.0;
             vec3 n3 = texture2D(uNormalMap, uv3).rgb * 2.0 - 1.0;
 
-            float rippleFade = 1.0 - smoothstep(80.0, 620.0, dist) * 0.52;
-            ripple = (n1.xy * 0.55 + n2.xy * 0.45 + n3.xy * 0.30) * 1.45 * rippleFade;
+            float rippleFade = 1.0 - smoothstep(85.0, 640.0, dist) * 0.50;
+            ripple = (n1.xy * 0.55 + n2.xy * 0.45 + n3.xy * 0.30) * 1.40 * rippleFade;
             normal = normalize(vec3(ripple.x, 1.0, ripple.y));
           } else {
             float nx = cos(p.x * 0.25 + uTime * 1.2) * 0.04;
@@ -1066,27 +1936,46 @@
             normal = normalize(vec3(nx, 1.0, nz));
           }
 
-          float depthT = smoothstep(0.0, 95.0, shoreDist);
+          float depthT = smoothstep(0.15, 4.8, vWaterDepth);
           vec3 baseCol = mix(uShallowColor, uDeepColor, depthT);
 
-          vec3 lDir = normalize(uSunDir.y >= -0.05 ? uSunDir : -uSunDir);
-          float slopeShade = clamp(dot(normal, lDir) * 0.65 + 0.42, 0.0, 1.0);
-          vec3 col = baseCol * mix(0.55, 1.22, slopeShade);
+          vec3 sDir = normalize(uSunDir);
+          vec3 mDir = normalize(uMoonDir);
+          float sunVis = smoothstep(-0.08, 0.12, sDir.y);
+
+          // แยกทิศแสงหลักกลางวัน (ดวงอาทิตย์) และกลางคืน (ดวงจันทร์) ออกจากกันชัดเจน
+          vec3 activeLightDir = sunVis > 0.2 ? sDir : mDir;
+          float slopeShade = clamp(dot(normal, activeLightDir) * 0.65 + 0.42, 0.0, 1.0);
+          vec3 col = baseCol * mix(0.58, 1.22, slopeShade);
 
           float ndv = max(dot(viewDir, normal), 0.0);
-          float fresnel = 0.10 + 0.90 * pow(max(1.0 - ndv, 0.0), 3.0);
-          vec3 skyRefl = mix(uHorizonColor * 0.52, uHorizonColor * 0.98 + uSunColor * 0.14, clamp(normal.z * 1.8 + 0.48, 0.0, 1.0));
+          float fresnel = 0.08 + 0.92 * pow(max(1.0 - ndv, 0.0), 3.0);
+          vec3 skyRefl = mix(uHorizonColor * 0.56, uHorizonColor * 1.02 + uSunColor * 0.14 * sunVis, clamp(normal.z * 1.8 + 0.48, 0.0, 1.0));
           col = mix(col, skyRefl, clamp(fresnel * 0.68, 0.0, 0.80));
 
-          vec3 halfV = normalize(lDir + viewDir);
-          float spec = pow(max(dot(normal, halfV), 0.0), 160.0) * 1.35
-                     + pow(max(dot(normal, halfV), 0.0), 28.0) * 0.24;
-          col += uSunColor * spec;
+          // ประกายแดดกลางวัน / เย็น
+          if (sunVis > 0.01) {
+            vec3 halfS = normalize(sDir + viewDir);
+            float ndhS = max(dot(normal, halfS), 0.0);
+            float sunSpec = pow(ndhS, 150.0) * 1.15 + pow(ndhS, 28.0) * 0.20;
+            col += uSunColor * sunSpec * sunVis;
+          }
 
-          // ฟองคลื่นลูกไม้ Foam 003 ซ้อน 2 ชั้นไหลเข้าหาหาด
+          // ทางแสงจันทร์สะท้อนผิวน้ำทะเล 2 ชั้น (นุ่มฟุ้งต่อเนื่อง + จุดประกายระยิบตามสันคลื่น)
+          float mUp = smoothstep(-0.02, 0.08, mDir.y) * uMoonVis;
+          if (mUp > 0.01) {
+            vec3 halfM = normalize(mDir + viewDir);
+            float ndhM = max(dot(normal, halfM), 0.0);
+            float broadPath = pow(ndhM, 24.0) * 0.34;      // แถบแสงนุ่มกว้างต่อเนื่อง
+            float sharpSparkle = pow(ndhM, 220.0) * 1.65;  // ประกายระยิบแตกเม็ดบนสันคลื่น
+            float lowWarm = (1.0 - smoothstep(0.02, 0.32, max(mDir.y, 0.0)));
+            vec3 moonReflCol = mix(uMoonColor, vec3(1.0, 0.84, 0.58), lowWarm * 0.45);
+            col += moonReflCol * (broadPath + sharpSparkle) * mUp;
+          }
+
           vec2 foamWarp = ripple * 0.55;
-          vec2 fUv1 = vec2(p.x * 0.14, p.y * 0.16 + uTime * 0.036) + foamWarp * 0.08;
-          vec2 fUv2 = vec2(p.x * 0.23 + 3.7, p.y * 0.25 + uTime * 0.022) - foamWarp * 0.06;
+          vec2 fUv1 = vec2(p.x * 0.13, p.y * 0.14 + uTime * 0.032) + foamWarp * 0.08;
+          vec2 fUv2 = vec2(p.x * 0.22 + 3.7, p.y * 0.24 + uTime * 0.018) - foamWarp * 0.06;
           float lace, fineBubbles;
           if (uHasFoamMap > 0.5) {
             float f1 = texture2D(uFoamMap, fUv1).r;
@@ -1094,84 +1983,93 @@
             lace = f1 * 0.62 + f2 * 0.38;
             fineBubbles = f2;
           } else {
-            float nF1 = fbm2(p * 0.45 + vec2(0.0, uTime * 0.35));
-            float nF2 = fbm2(p * 0.95 + vec2(2.1, uTime * 0.22));
+            float nF1 = fbm2(p * 0.42 + vec2(0.0, uTime * 0.32));
+            float nF2 = fbm2(p * 0.90 + vec2(2.1, uTime * 0.20));
             lace = nF1 * 0.65 + nF2 * 0.35;
             fineBubbles = nF2;
           }
 
-          // 1) คลื่นซัด 3 ระลอกขนานอ่าวโค้ง
-          float surfZone = smoothstep(-0.6, 1.5, shoreDist) * (1.0 - smoothstep(14.0, 32.0, shoreDist));
-          float waveWarp = (fbm2(vec2(p.x * 0.042, uTime * 0.03)) - 0.5) * 4.5
-                         + sin(p.x * 0.068 + uTime * 0.18) * 1.4
-                         + sin(p.x * -0.041 + 1.9) * 1.1;
-          float surfPhase = fract((shoreDist + waveWarp) * 0.088 + uTime * 0.135);
-          float lipDist = abs(surfPhase - 0.18);
-          float crestLip = exp(-min(lipDist * lipDist * 190.0, 40.0));
-          float wakeMask = smoothstep(0.14, 0.22, surfPhase) * (1.0 - smoothstep(0.24, 0.76, surfPhase));
-          float lipFoam = crestLip * smoothstep(0.20, 0.58, lace + 0.18);
-          float wakeThresh = mix(0.32, 0.72, smoothstep(0.22, 0.74, surfPhase));
-          float wakeFoam = wakeMask * smoothstep(wakeThresh, wakeThresh + 0.24, lace) * 0.85;
-          float rollingFoam = (lipFoam * 1.05 + wakeFoam) * surfZone;
+          float surfZone = smoothstep(-0.4, 2.2, d) * (1.0 - smoothstep(16.0, 38.0, d));
+          float waveWarp = (fbm2(vec2(p.x * 0.034, uTime * 0.025)) - 0.5) * 6.8
+                         + sin(p.x * 0.058 + uTime * 0.16) * 2.2
+                         + sin(p.x * -0.033 + 1.9) * 1.6;
+          float rawPhase = (d + waveWarp) * 0.072 + uTime * 0.115;
+          float bandId = floor(rawPhase);
+          float surfPhase = fract(rawPhase);
 
-          // 2) ฟองน้ำเลียทรายเข้า-ออกแนบชายหาด (ลามขึ้นมาบนทราย -2.6 .. +1.6 ม.)
-          float swashCurve = (fbm2(vec2(p.x * 0.065, 2.7)) - 0.5) * 1.5;
-          float swashCycle = sin(uTime * 1.05 + fbm2(vec2(p.x * 0.045, 5.1)) * 4.2);
-          float swashPos = -0.35 + swashCycle * 1.95 + swashCurve * 0.35;
-          float swashWidth = 1.0 - smoothstep(0.0, 1.55, abs(shoreDist - swashPos));
-          float swashSheet = smoothstep(swashPos - 0.45, swashPos + 0.45, shoreDist);
-          float swashRim = swashWidth * smoothstep(0.22, 0.54, lace + 0.18);
-          float swashInner = swashSheet * (1.0 - smoothstep(0.5, 4.2, shoreDist)) * smoothstep(0.46, 0.78, lace) * 0.72;
-          float swashFoam = max(swashRim, swashInner) * (1.0 - smoothstep(3.8, 6.2, shoreDist));
+          float breakPocket = smoothstep(0.26, 0.72, fbm2(vec2(p.x * 0.028 + bandId * 1.93, bandId * 0.87 + uTime * 0.04)));
+          float lipDist = abs(surfPhase - 0.22);
+          float crestLip = exp(-min(lipDist * lipDist * 38.0, 40.0));
+          float lipFoam = crestLip * smoothstep(0.30, 0.66, lace) * (0.28 + 0.72 * breakPocket);
 
-          // 3) ประกายฟองบางๆ บนยอดคลื่นน้ำลึก
-          float deepMask = smoothstep(16.0, 36.0, shoreDist);
-          float crestBoost = smoothstep(0.035, 0.115, vWaveHeight);
-          float whitecap = deepMask * crestBoost * smoothstep(0.56, 0.86, fineBubbles) * 0.40;
+          float wakeMask = smoothstep(0.16, 0.26, surfPhase) * (1.0 - smoothstep(0.28, 0.76, surfPhase));
+          float wakeThresh = mix(0.38, 0.78, smoothstep(0.24, 0.76, surfPhase));
+          float wakeFoam = wakeMask * smoothstep(wakeThresh, wakeThresh + 0.24, lace) * (0.20 + 0.80 * breakPocket) * 0.72;
+          float rollingFoam = (lipFoam * 0.88 + wakeFoam) * surfZone;
+
+          float swashCurve = (fbm2(vec2(p.x * 0.052, 2.7)) - 0.5) * 1.6;
+          float swashPhase = sin(uTime * 0.95 + fbm2(vec2(p.x * 0.036, 5.1)) * 4.5);
+          float swashEdge = -1.65 + swashPhase * 1.05 + swashCurve * 0.32;
+          float swashSheet = smoothstep(swashEdge - 0.45, swashEdge + 0.65, d);
+
+          float rimBand = 1.0 - smoothstep(0.0, 1.35, abs(d - swashEdge));
+          float swashRim = rimBand * smoothstep(0.28, 0.62, lace + 0.05);
+          float swashWeb = swashSheet * (1.0 - smoothstep(0.2, 4.4, d)) * smoothstep(0.50, 0.82, lace) * 0.50;
+          float swashFoam = max(swashRim * 0.84, swashWeb) * (1.0 - smoothstep(3.8, 6.8, d));
+
+          float deepMask = smoothstep(18.0, 42.0, d);
+          float crestBoost = smoothstep(0.05, 0.145, vWaveHeight);
+          float whitecap = deepMask * crestBoost * smoothstep(0.58, 0.88, fineBubbles) * 0.36;
 
           float totalFoam = clamp(max(max(rollingFoam, swashFoam), whitecap), 0.0, 1.0);
           float bright = clamp(uHorizonColor.r * 0.30 + uHorizonColor.g * 0.59 + uHorizonColor.b * 0.11, 0.18, 1.0);
-          vec3 foamCol = mix(vec3(0.94, 0.97, 1.0), uSunColor * 1.05, 0.25) * bright;
-          col = mix(col, foamCol, totalFoam * 0.88);
+          vec3 foamCol = mix(vec3(0.95, 0.97, 1.0), uSunColor * 1.04, 0.24) * bright;
+          col = mix(col, foamCol, totalFoam * 0.82);
 
           float f = dist * uFogDensity;
           float fogFactor = 1.0 - exp(-(f * f));
           col = mix(col, uHorizonColor, clamp(fogFactor, 0.0, 1.0));
 
-          float waterAlpha = swashSheet * mix(0.22, 0.96, smoothstep(-0.5, 7.5, shoreDist));
-          float finalAlpha = max(waterAlpha, totalFoam * 0.90);
-          if (finalAlpha < 0.015) discard;
+          float shallowFade = smoothstep(0.0, 1.6, vWaterDepth + 0.25);
+          float waterAlpha = swashSheet * mix(0.26, 0.96, shallowFade);
+          float finalAlpha = clamp(max(waterAlpha, totalFoam * 0.82 * swashSheet), 0.0, 1.0);
           gl_FragColor = vec4(col, finalAlpha);
         }
       `
     });
 
-    // สร้างเมชทะเลที่ดัดแนวขอบตาม getShorelineZ(x) และละเอียดช่วงชายหาด
-    const oxSeg = 200;
-    const ozSeg = 96;
+    const dSamples = [];
+    for (let d = -4.5; d <= 8.0; d += 0.55) dSamples.push(d);
+    for (let d = 9.5; d <= 40.0; d += 2.0) dSamples.push(d);
+    for (let d = 45.0; d <= 120.0; d += 7.5) dSamples.push(d);
+    for (let d = 140.0; d <= 360.0; d += 27.5) dSamples.push(d);
+    dSamples.push(440, 560, 720, 940, 1220, 1600);
+
+    const oxSeg = 220;
+    const ozSeg = dSamples.length - 1;
     const oceanGeo = new THREE.PlaneGeometry(1, 1, oxSeg, ozSeg);
     oceanGeo.rotateX(-Math.PI / 2);
     const oPos = oceanGeo.attributes.position;
     for (let iz = 0; iz <= ozSeg; iz++) {
-      const v = iz / ozSeg; // 0 = ฝั่งหาด (-4 ม.), 1 = ทะเลไกล (+1600 ม.)
-      const d = -4.0 + 1604.0 * (0.045 * v + 0.955 * v * v * v);
+      const d = dSamples[iz];
       for (let ix = 0; ix <= oxSeg; ix++) {
         const u = (ix / oxSeg) * 2.0 - 1.0;
         const sgn = u < 0 ? -1 : 1;
         const au = Math.abs(u);
         const x = sgn * (480 * au + 1920 * au * au * au);
         const idx = iz * (oxSeg + 1) + ix;
-        oPos.setXYZ(idx, x, 0, d); // เก็บ shoreDist ใน z เพื่อให้ Vertex Shader ดัดโค้ง
+        oPos.setXYZ(idx, x, 0, d);
       }
     }
     oPos.needsUpdate = true;
 
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+    oceanMesh.renderOrder = 2; // ให้ผิวน้ำทับดวงจันทร์/ดาวส่วนที่จมใต้เส้นขอบฟ้า
     oceanMesh.frustumCulled = false;
     scene.add(oceanMesh);
 
     // =========================================================================
-    // 9. DUAL TOGGLEABLE GRIDS — Option A (100 Rai + Center 40×25m Home Plot)
+    // 9. DUAL TOGGLEABLE GRIDS (100 Rai + Center 40×25m Home Plot)
     // =========================================================================
     const gridRaiGroup = new THREE.Group();
     const gridHomeGroup = new THREE.Group();
@@ -1226,7 +2124,6 @@
         new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.52, depthWrite: false })
       ));
 
-      // เส้นขอบแปลง 100 ไร่
       const bPts = [
         new THREE.Vector3(-RAI_W / 2, y + 0.02, -RAI_D / 2),
         new THREE.Vector3( RAI_W / 2, y + 0.02, -RAI_D / 2),
@@ -1238,7 +2135,6 @@
         new THREE.LineBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.95, depthWrite: false })
       ));
 
-      // หมุดมุมเขต 100 ไร่ 4 มุม (สูง 1.8 ม. มองเห็นจากไกล)
       const postGeo = new THREE.CylinderGeometry(0.18, 0.22, 1.8, 12);
       const postMat = new THREE.MeshBasicMaterial({ color: 0xd1fae5 });
       const capGeo = new THREE.SphereGeometry(0.32, 12, 12);
@@ -1328,123 +2224,23 @@
     buildGridHome1000();
 
     // =========================================================================
-    // 10. HERO CUMULUS CLOUDS (Scaled Behind Layer-3 Mountains & Far Sea)
-    // =========================================================================
-    const cloudShared = {
-      uLitColor:    { value: new THREE.Color(0xffffff) },
-      uShadowColor: { value: new THREE.Color(0x88a4c7) },
-      uSunColor:    { value: new THREE.Color(0xfff9e6) },
-      uFogColor:    { value: new THREE.Color(0x9bd4ff) },
-      uSunDir:      { value: new THREE.Vector3(0, 0.8, 0.24).normalize() }
-    };
-
-    const cloudTextures = [
-      createCumulusTexture(1.2),
-      createCumulusTexture(4.6),
-      createCumulusTexture(8.9),
-      createCumulusTexture(13.3)
-    ];
-
-    const cloudBanks = [];
-
-    function createCloudPlane(x, y, z, w, h, texIdx, speed, overhead = false) {
-      const mat = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        uniforms: {
-          uMap:         { value: cloudTextures[texIdx % cloudTextures.length] },
-          uLitColor:    cloudShared.uLitColor,
-          uShadowColor: cloudShared.uShadowColor,
-          uSunColor:    cloudShared.uSunColor,
-          uFogColor:    cloudShared.uFogColor,
-          uSunDir:      cloudShared.uSunDir
-        },
-        vertexShader: `
-          varying vec2 vUv;
-          varying vec3 vWorldPos;
-          void main() {
-            vUv = uv;
-            vec4 wp = modelMatrix * vec4(position, 1.0);
-            vWorldPos = wp.xyz;
-            gl_Position = projectionMatrix * viewMatrix * wp;
-          }
-        `,
-        fragmentShader: `
-          uniform sampler2D uMap;
-          uniform vec3 uLitColor;
-          uniform vec3 uShadowColor;
-          uniform vec3 uSunColor;
-          uniform vec3 uFogColor;
-          uniform vec3 uSunDir;
-          varying vec2 vUv;
-          varying vec3 vWorldPos;
-
-          void main() {
-            vec4 tex = texture2D(uMap, vUv);
-            if (tex.a < 0.04) discard;
-            float topLit = tex.r;
-            float core = tex.g;
-            vec3 viewDir = normalize(vWorldPos);
-            float sunDot = max(dot(viewDir, normalize(uSunDir)), 0.0);
-
-            vec3 col = mix(uShadowColor, uLitColor, clamp(topLit * 0.92 + (1.0 - core) * 0.25, 0.0, 1.0));
-            col += uSunColor * (1.0 - core) * pow(max(sunDot, 0.0), 2.5) * 0.55;
-            col = mix(col, uFogColor, 0.14);
-
-            gl_FragColor = vec4(col, tex.a * 0.96);
-          }
-        `
-      });
-
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      mesh.position.set(x, y, z);
-      if (overhead) {
-        mesh.rotation.x = Math.PI / 2;
-      } else {
-        mesh.lookAt(0, y, 0);
-      }
-      scene.add(mesh);
-      cloudBanks.push({ mesh, speed, overhead, baseY: y });
-    }
-
-    // แนวเมฆก้อนยักษ์ทิศเหนือ (ลอยอยู่ด้านหลังภูเขาชั้นที่ 3)
-    createCloudPlane(    0, 340, -1350, 1080, 680, 0, 3.6);
-    createCloudPlane( -760, 310, -1380,  960, 620, 1, 2.8);
-    createCloudPlane(  780, 325, -1360,  980, 630, 2, 3.1);
-    createCloudPlane(-1520, 290, -1240,  900, 560, 3, 2.4);
-    createCloudPlane( 1540, 300, -1220,  920, 580, 0, 2.6);
-
-    // แนวเมฆทิศใต้เหนือทะเลกว้าง
-    createCloudPlane(    0, 320,  1480, 1120, 660, 2, -3.4);
-    createCloudPlane( -780, 290,  1450,  940, 580, 3, -2.7);
-    createCloudPlane(  800, 300,  1450,  960, 600, 1, -2.9);
-
-    // เมฆเหนือศีรษะสำหรับแหงนมองท้องฟ้า
-    for (let i = 0; i < 12; i++) {
-      const cx = (Math.random() - 0.5) * 2400;
-      const cz = (Math.random() - 0.5) * 2000;
-      const cy = 320 + Math.random() * 160;
-      createCloudPlane(cx, cy, cz, 280 + Math.random() * 180, 220 + Math.random() * 140, i, 4.2 + Math.random() * 2.5, true);
-    }
-
-    // =========================================================================
-    // 11. 24-HOUR TIME-OF-DAY CYCLE
+    // 10. 24-HOUR TIME-OF-DAY CYCLE (Balanced Clouds for God Rays + Night Sky)
     // =========================================================================
     const TIME_KEYS = [
-      { t: 0.0,  top: 0x050b1c, hor: 0x162442, sun: 0x9ec5ff, cLit: 0x4b5f82, cShad: 0x162036, oDeep: 0x051428, oShal: 0x0d2b45, lInt: 0.35, aInt: 0.30, star: 0.95 },
-      { t: 5.5,  top: 0x1d2b53, hor: 0xe3846b, sun: 0xffab78, cLit: 0xffcfb5, cShad: 0x614459, oDeep: 0x162f4e, oShal: 0x335370, lInt: 0.72, aInt: 0.48, star: 0.25 },
-      { t: 7.0,  top: 0x2d79d4, hor: 0xffd7b0, sun: 0xffe9bf, cLit: 0xfff6eb, cShad: 0x829aba, oDeep: 0x1f3f61, oShal: 0x385e7f, lInt: 1.05, aInt: 0.65, star: 0.0 },
-      { t: 13.5, top: 0x145ec7, hor: 0x9bd4ff, sun: 0xfff9e6, cLit: 0xffffff, cShad: 0x809ec2, oDeep: 0x203e5f, oShal: 0x3a6080, lInt: 1.15, aInt: 0.74, star: 0.0 },
-      { t: 16.5, top: 0x1f62b5, hor: 0xd9e0ed, sun: 0xfff0d1, cLit: 0xfff8eb, cShad: 0x8595ad, oDeep: 0x244260, oShal: 0x3f6480, lInt: 1.08, aInt: 0.66, star: 0.0 },
-      { t: 18.0, top: 0x264b6e, hor: 0xff9157, sun: 0xff7b42, cLit: 0xffc6a3, cShad: 0x6e4756, oDeep: 0x1a3350, oShal: 0x3d556b, lInt: 0.90, aInt: 0.50, star: 0.1 },
-      { t: 19.5, top: 0x121936, hor: 0x5c3e66, sun: 0xaecbff, cLit: 0x626b8c, cShad: 0x1d233d, oDeep: 0x081a33, oShal: 0x143652, lInt: 0.42, aInt: 0.34, star: 0.65 },
-      { t: 24.0, top: 0x050b1c, hor: 0x162442, sun: 0x9ec5ff, cLit: 0x4b5f82, cShad: 0x162036, oDeep: 0x051428, oShal: 0x0d2b45, lInt: 0.35, aInt: 0.30, star: 0.95 }
+      { t: 0.0,   top: 0x071226, hor: 0x16243d, sun: 0xb6d2ff, moon: 0xfff0d2, oDeep: 0x051124, oShal: 0x0c243d, lInt: 0.36, aInt: 0.32, star: 0.96, cLow: 0.44, cHigh: 0.75, cAlpha: 0.38 },
+      { t: 5.5,   top: 0x263b69, hor: 0xe89b7c, sun: 0xffb985, moon: 0xffdfb0, oDeep: 0x16314f, oShal: 0x2c566e, lInt: 0.72, aInt: 0.50, star: 0.24, cLow: 0.38, cHigh: 0.70, cAlpha: 0.76 },
+      { t: 6.5,   top: 0x357ed4, hor: 0xfadcc2, sun: 0xffe6ba, moon: 0xffe8c2, oDeep: 0x163e60, oShal: 0x2b6e82, lInt: 0.92, aInt: 0.58, star: 0.0,  cLow: 0.38, cHigh: 0.70, cAlpha: 0.84 },
+      { t: 10.0,  top: 0x2a74cc, hor: 0xcde6ff, sun: 0xfff5e0, moon: 0xf5f5f5, oDeep: 0x153c5d, oShal: 0x297088, lInt: 0.98, aInt: 0.62, star: 0.0,  cLow: 0.26, cHigh: 0.60, cAlpha: 0.92 },
+      { t: 13.5,  top: 0x246cc4, hor: 0xbce0ff, sun: 0xfff6e3, moon: 0xf5f5f5, oDeep: 0x153a5a, oShal: 0x286f86, lInt: 1.00, aInt: 0.64, star: 0.0,  cLow: 0.21, cHigh: 0.56, cAlpha: 0.95 },
+      { t: 16.0,  top: 0x2b6cb3, hor: 0xe6e5dc, sun: 0xffedd0, moon: 0xffe8c8, oDeep: 0x1a3e5e, oShal: 0x31697c, lInt: 0.95, aInt: 0.60, star: 0.0,  cLow: 0.28, cHigh: 0.62, cAlpha: 0.90 },
+      { t: 17.75, top: 0x2c4e7a, hor: 0xf6a16b, sun: 0xff9456, moon: 0xffd9a8, oDeep: 0x1a324f, oShal: 0x385769, lInt: 0.86, aInt: 0.50, star: 0.10, cLow: 0.37, cHigh: 0.69, cAlpha: 0.84 },
+      { t: 19.5,  top: 0x121c38, hor: 0x4c3c60, sun: 0xb6cfff, moon: 0xffe6bf, oDeep: 0x091a31, oShal: 0x13324b, lInt: 0.42, aInt: 0.36, star: 0.72, cLow: 0.42, cHigh: 0.74, cAlpha: 0.48 },
+      { t: 24.0,  top: 0x071226, hor: 0x16243d, sun: 0xb6d2ff, moon: 0xfff0d2, oDeep: 0x051124, oShal: 0x0c243d, lInt: 0.36, aInt: 0.32, star: 0.96, cLow: 0.44, cHigh: 0.75, cAlpha: 0.38 }
     ];
 
-    const cTop = new THREE.Color(), cHor = new THREE.Color(), cSun = new THREE.Color();
-    const cCLit = new THREE.Color(), cCShad = new THREE.Color();
+    const cTop = new THREE.Color(), cHor = new THREE.Color(), cSun = new THREE.Color(), cMoon = new THREE.Color();
     const cODeep = new THREE.Color(), cOShal = new THREE.Color();
+    const invRotMat4 = new THREE.Matrix4();
 
     function applyTime(rawHour) {
       const h = ((rawHour % 24) + 24) % 24;
@@ -1457,24 +2253,52 @@
       cTop.setHex(k0.top).lerp(new THREE.Color(k1.top), a);
       cHor.setHex(k0.hor).lerp(new THREE.Color(k1.hor), a);
       cSun.setHex(k0.sun).lerp(new THREE.Color(k1.sun), a);
-      cCLit.setHex(k0.cLit).lerp(new THREE.Color(k1.cLit), a);
-      cCShad.setHex(k0.cShad).lerp(new THREE.Color(k1.cShad), a);
+      cMoon.setHex(k0.moon).lerp(new THREE.Color(k1.moon), a);
       cODeep.setHex(k0.oDeep).lerp(new THREE.Color(k1.oDeep), a);
       cOShal.setHex(k0.oShal).lerp(new THREE.Color(k1.oShal), a);
 
       const angle = ((h - 6.0) / 24.0) * Math.PI * 2;
       const sunDir = new THREE.Vector3(Math.cos(angle), Math.sin(angle), 0.24).normalize();
 
-      sunDisk.position.copy(sunDir).multiplyScalar(2500);
-      moonDisk.position.copy(sunDir).multiplyScalar(-2500);
-      sunDisk.visible = sunDir.y > -0.15;
-      moonDisk.visible = sunDir.y < 0.15;
+      // ดวงจันทร์อยู่ฝั่งตรงข้ามดวงอาทิตย์ เฉียงไปทางทะเลทิศใต้ให้เกิดทางแสงจันทร์บนคลื่นน้ำตอนค่ำ
+      const moonDir = new THREE.Vector3(-Math.cos(angle), -Math.sin(angle), 0.34).normalize();
+      const moonVis = THREE.MathUtils.smoothstep(moonDir.y, -0.06, 0.14) * (1.0 - THREE.MathUtils.smoothstep(sunDir.y, -0.02, 0.22));
 
       skyUniforms.uSunDir.value.copy(sunDir);
+      skyUniforms.uMoonDir.value.copy(moonDir);
       skyUniforms.uTopColor.value.copy(cTop);
       skyUniforms.uHorizonColor.value.copy(cHor);
       skyUniforms.uSunColor.value.copy(cSun);
-      starMat.opacity = THREE.MathUtils.lerp(k0.star, k1.star, a);
+      skyUniforms.uMoonColor.value.copy(cMoon);
+      skyUniforms.uCloudLow.value = THREE.MathUtils.lerp(k0.cLow, k1.cLow, a);
+      skyUniforms.uCloudHigh.value = THREE.MathUtils.lerp(k0.cHigh, k1.cHigh, a);
+      skyUniforms.uCloudAlphaMax.value = THREE.MathUtils.lerp(k0.cAlpha, k1.cAlpha, a);
+
+      const starVis = THREE.MathUtils.lerp(k0.star, k1.star, a);
+      skyUniforms.uStarVis.value = starVis;
+      moonUniforms.uMoonVis.value = moonVis;
+
+      // หมุนท้องฟ้าดาวจริง + ทางช้างเผือก 2K ให้ตรงเวลากันเป๊ะ
+      const lstHours = (LST_MIDNIGHT_HOURS + h * 1.0027379) % 24.0;
+      const lstRad = (lstHours * 15.0) * Math.PI / 180.0;
+      starSpinGroup.rotation.y = -lstRad;
+      starTiltGroup.updateMatrixWorld(true);
+      invRotMat4.copy(starSpinGroup.matrixWorld).setPosition(0, 0, 0);
+      skyUniforms.uWorldToEq.value.setFromMatrix4(invRotMat4).transpose();
+
+      // ความโปร่งใสเส้นและชื่อกลุ่มดาว (ค่อยๆ โผล่เฉพาะตอนค่ำ)
+      constLineMat.opacity = starVis * 0.28;
+      for (const item of skyLabelMats) {
+        item.mat.opacity = starVis * item.mult;
+      }
+
+      // อัปเดตตำแหน่งดวงจันทร์รอบตัวกล้อง (หันหน้าฝั่ง Lunar Maria เข้าหาผู้ชมเสมอ)
+      const moonPos = moonDir.clone().multiplyScalar(2650);
+      moonGroup.position.copy(camera.position).add(moonPos);
+      moonMesh.lookAt(camera.position);
+      moonMesh.rotateY(-Math.PI / 2);
+      moonGroup.visible = moonDir.y > -0.10 && moonVis > 0.005;
+
       scene.fog.color.copy(cHor);
 
       worldLight.uSunDir.value.copy(sunDir);
@@ -1490,19 +2314,13 @@
       oceanUniforms.uShallowColor.value.copy(cOShal);
       oceanUniforms.uHorizonColor.value.copy(cHor);
 
-      cloudShared.uLitColor.value.copy(cCLit);
-      cloudShared.uShadowColor.value.copy(cCShad);
-      cloudShared.uSunColor.value.copy(cSun);
-      cloudShared.uFogColor.value.copy(cHor);
-      cloudShared.uSunDir.value.copy(sunDir);
-
       const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
       document.getElementById('time-badge').textContent =
         `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
     }
 
     // =========================================================================
-    // 12. MODES (Walk 170 cm / Fast Fly 30 m/s / Orbit) & CONTROLS
+    // 11. MODES (Walk 170 cm / Fast Fly 30 m/s / Orbit) & CONTROLS
     // =========================================================================
     function setMode(mode) {
       const prevMode = state.mode;
@@ -1520,9 +2338,8 @@
       document.getElementById('joystick-label').textContent = isFly ? 'บินเร็ว' : 'เดิน';
 
       if (mode === 'walk') {
-        // ดึงกลับเข้ามาในเขตที่เดินได้ถ้าเพิ่งบินออกนอกเขต
         state.fpPos.x = Math.max(-250, Math.min(250, state.fpPos.x));
-        const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.5;
+        const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.8;
         state.fpPos.z = Math.max(-160, Math.min(maxWalkZ, state.fpPos.z));
         state.fpPos.y = getGroundY(state.fpPos.x, state.fpPos.z) + EYE_HEIGHT;
         camera.position.copy(state.fpPos);
@@ -1550,7 +2367,6 @@
       }
     }
 
-    // Drag to look around in Walk / Fly modes
     renderer.domElement.addEventListener('pointerdown', (e) => {
       if (state.mode === 'orbit' || state.lookPointerId !== null) return;
       state.lookPointerId = e.pointerId;
@@ -1573,7 +2389,6 @@
     renderer.domElement.addEventListener('pointerup', releaseLook);
     renderer.domElement.addEventListener('pointercancel', releaseLook);
 
-    // Virtual Joystick
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
     const maxJoy = 34;
@@ -1609,7 +2424,6 @@
     joyZone.addEventListener('pointerup', endJoy);
     joyZone.addEventListener('pointercancel', endJoy);
 
-    // Touch buttons for Fly Up / Down
     function bindHoldButton(el, dir) {
       const start = (e) => { e.stopPropagation(); state.flyVertInput = dir; };
       const stop = (e) => { e.stopPropagation(); if (state.flyVertInput === dir) state.flyVertInput = 0; };
@@ -1628,13 +2442,12 @@
     window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
     // =========================================================================
-    // 13. HUD BUTTON BINDINGS & STATUS READOUT
+    // 12. HUD BUTTON BINDINGS & STATUS READOUT
     // =========================================================================
     document.getElementById('btn-mode-walk').addEventListener('click', () => setMode('walk'));
     document.getElementById('btn-mode-fly').addEventListener('click', () => setMode('fly'));
     document.getElementById('btn-mode-orbit').addEventListener('click', () => setMode('orbit'));
 
-    // หมุนทิศทางสั้นสุดเมื่อกดปุ่ม ภูเขา / ทะเล / ท้องฟ้า
     function shortestYawTarget(desiredYaw) {
       let diff = ((desiredYaw - state.targetYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
       if (diff < -Math.PI) diff += Math.PI * 2;
@@ -1668,6 +2481,12 @@
     document.getElementById('btn-play-time').addEventListener('click', () => {
       state.autoTime = !state.autoTime;
       document.getElementById('play-icon').textContent = state.autoTime ? '⏸' : '▶';
+    });
+
+    document.getElementById('btn-toggle-constellations').addEventListener('click', (e) => {
+      state.showConstellations = !state.showConstellations;
+      constellationGroup.visible = state.showConstellations;
+      e.currentTarget.classList.toggle('indigo-active', state.showConstellations);
     });
 
     document.getElementById('btn-toggle-grid-rai').addEventListener('click', (e) => {
@@ -1706,8 +2525,11 @@
       const shoreZ = getShorelineZ(x);
       let zone = 'ทุ่งราบด้านข้าง';
       if (Math.abs(x) <= 20 && Math.abs(z) <= 12.5) zone = 'โซนบ้าน (1,000 ตร.ม.)';
-      else if (Math.abs(x) <= 250 && z >= -160 && z <= 160) zone = 'ที่ราบ 100 ไร่';
-      else if (z > 160 && z <= shoreZ) zone = 'ชายหาดทราย';
+      else if (Math.abs(x) <= 250 && z >= -160 && z <= EMBANK_START) zone = 'ที่ราบ 100 ไร่';
+      else if (z > EMBANK_START && z <= EMBANK_END) zone = 'คันดินหญ้าลงหาด';
+      else if (z > EMBANK_END && z <= shoreZ - BERM_BACK_OFF) zone = 'หาดทรายขาวแห้ง (น้ำขึ้นไม่ถึง)';
+      else if (z > shoreZ - BERM_BACK_OFF && z <= shoreZ - BERM_FRONT_OFF) zone = 'เนินทรายลาดลง';
+      else if (z > shoreZ - BERM_FRONT_OFF && z <= shoreZ) zone = 'ทรายเปียกริมน้ำ';
       else if (z > shoreZ) zone = 'เหนือทะเล';
       else if (z < -160) zone = 'แนวเขาด้านเหนือ';
       document.getElementById('zone-badge').textContent = `โซน: ${zone}`;
@@ -1723,7 +2545,7 @@
     }
 
     // =========================================================================
-    // 14. MAIN ANIMATION LOOP
+    // 13. MAIN ANIMATION LOOP
     // =========================================================================
     const clock = new THREE.Clock();
 
@@ -1741,18 +2563,21 @@
       skyUniforms.uTime.value = elapsed;
       worldLight.uTime.value = elapsed;
       oceanUniforms.uTime.value = elapsed;
+
       if (waterNormalLoaded && oceanUniforms.uHasNormalMap.value < 1.0) {
         oceanUniforms.uHasNormalMap.value = 1.0;
       }
       if (foamLoaded && oceanUniforms.uHasFoamMap.value < 1.0) {
         oceanUniforms.uHasFoamMap.value = 1.0;
       }
-
-      for (const cb of cloudBanks) {
-        cb.mesh.position.x += cb.speed * dt;
-        if (cb.mesh.position.x > 2000) cb.mesh.position.x = -2000;
-        if (cb.mesh.position.x < -2000) cb.mesh.position.x = 2000;
-        if (!cb.overhead) cb.mesh.lookAt(0, cb.baseY, 0);
+      if (cloudLoaded && skyUniforms.uHasCloudTex.value < 1.0) {
+        skyUniforms.uHasCloudTex.value = 1.0;
+      }
+      if (moonLoaded && moonUniforms.uHasMoonTex.value < 1.0) {
+        moonUniforms.uHasMoonTex.value = 1.0;
+      }
+      if (milkyWayLoaded && skyUniforms.uHasMilkyWayTex.value < 1.0) {
+        skyUniforms.uHasMilkyWayTex.value = 1.0;
       }
 
       if (state.mode === 'walk' || state.mode === 'fly') {
@@ -1779,9 +2604,8 @@
         }
 
         if (state.mode === 'walk') {
-          // ปลดล็อกเดินได้ทั่วทั้ง 100 ไร่ (500×320 ม.) และลงหาดทรายถึงขอบน้ำโค้ง
           state.fpPos.x = Math.max(-250, Math.min(250, state.fpPos.x));
-          const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.5;
+          const maxWalkZ = getShorelineZ(state.fpPos.x) - 0.8;
           state.fpPos.z = Math.max(-160, Math.min(maxWalkZ, state.fpPos.z));
           state.fpPos.y = getGroundY(state.fpPos.x, state.fpPos.z) + EYE_HEIGHT;
         } else {
@@ -1804,14 +2628,24 @@
         if (camera.position.y < minCamY) camera.position.y = minCamY;
       }
 
+      // ให้โดมท้องฟ้า กลุ่มดาว และดวงจันทร์ตามตำแหน่งกล้องเสมอ (ไร้พารัลแลกซ์เวลาบินสำรวจ)
+      skyDome.position.copy(camera.position);
+      starTiltGroup.position.copy(camera.position);
+      moonGroup.position.copy(camera.position).addScaledVector(skyUniforms.uMoonDir.value, 2650);
+      moonMesh.lookAt(camera.position);
+      moonMesh.rotateY(-Math.PI / 2);
+
       updateStatusHUD();
       renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', () => {
+      const nextDpr = Math.min(window.devicePixelRatio, 2);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(nextDpr);
       renderer.setSize(window.innerWidth, window.innerHeight);
+      starUniforms.uPixelRatio.value = nextDpr;
     });
 
     window.onload = function () {
