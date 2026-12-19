@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>โครงสร้างฉาก 3D — 100 ไร่ (500×320 ม.)</title>
+  <!-- PWA & App Icon -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -197,6 +204,10 @@
       <button id="btn-hide-ui" class="glass pill-btn rounded-full px-2.5 py-1.5 text-[11px] sm:text-xs flex items-center gap-1" title="ซ่อนเมนูเพื่อชมวิว">
         <span>🙈</span>
         <span class="hidden sm:inline">ซ่อนเมนู</span>
+      </button>
+      <button id="btn-fullscreen" class="glass pill-btn rounded-full px-2.5 py-1.5 text-[11px] sm:text-xs flex items-center gap-1" title="ขยายเต็มจอ">
+        <span id="fs-icon">⛶</span>
+        <span class="hidden sm:inline" id="fs-text">เต็มจอ</span>
       </button>
     </div>
 
@@ -2510,6 +2521,26 @@
       document.getElementById('hud-wrapper').classList.remove('hidden');
       document.getElementById('btn-show-ui').classList.add('hidden');
     });
+
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const fsText = document.getElementById('fs-text');
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch((err) => {
+            console.log('เปิดเต็มจอไม่สำเร็จ:', err);
+          });
+        } else {
+          document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = !!document.fullscreenElement;
+        if (fsText) fsText.textContent = isFs ? 'ออกเต็มจอ' : 'เต็มจอ';
+      });
+    }
 
     function updateStatusHUD() {
       let yawDeg = ((camera.rotation.y * 180) / Math.PI) % 360;
