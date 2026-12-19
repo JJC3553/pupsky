@@ -1,17 +1,18 @@
 {
   "name": "My Puppy Home 3D",
-  "short_name": "Puppy Home",
-  "start_url": "./index.html",
+  "short_name": "HOME PJ",
+  "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#0f172a",
+  "background_color": "#ffffff",
   "theme_color": "#0f172a",
   "icons": [
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
